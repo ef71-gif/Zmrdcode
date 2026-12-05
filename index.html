@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
+  <!-- مكتبة PeerJS للعب الأونلاين المباشر بدون سيرفر خاص -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -292,15 +295,24 @@
           <p class="text-xs sm:text-sm text-zpink font-bold mt-1">الفريق الأخضر 💚 vs الفريق الوردي 🌸</p>
         </div>
 
-        <div id="lobbyConnBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-zbg border border-white/15 text-white/75 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
-          <span>جاري الاتصال بالسيرفر...</span>
+        <!-- مؤشر حالة الاتصال بـ PeerJS -->
+        <div id="lobbyConnBadge" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-zbg border border-white/15 text-green-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-green-400"></span>
+          <span>جاهز للعب الأونلاين المباشر (PeerJS) 🟢</span>
         </div>
       </div>
 
       <!-- بانر رابط الدعوة إن وجد ?room=CODE -->
       <div id="inviteBanner" class="hidden rounded-2xl p-3 bg-zgreen/35 border border-zpink/50 text-center text-xs sm:text-sm font-bold text-white">
         🎉 تمت دعوتك للانضمام إلى الغرفة <span id="inviteBannerCode" class="text-zpink font-black tracking-widest"></span> — اكتب اسمك واضغط انضمام!
+      </div>
+
+      <!-- رسالة خطأ مع زر إعادة المحاولة -->
+      <div id="lobbyErrorBox" class="hidden rounded-2xl p-3.5 bg-red-950/75 border border-red-400/50 text-center space-y-2">
+        <p id="lobbyErrorText" class="text-xs sm:text-sm font-bold text-red-200"></p>
+        <button onclick="clearLobbyError()" class="px-3 py-1 rounded-lg bg-red-500/30 hover:bg-red-500/50 text-white text-xs font-bold transition">
+          إغلاق وإعادة المحاولة
+        </button>
       </div>
 
       <!-- اسم اللاعب -->
@@ -311,13 +323,13 @@
 
       <!-- اللعب أونلاين -->
       <div class="space-y-3 pt-1">
-        <button id="btnCreateRoom" onclick="createOnlineRoom()" class="btn-rose w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black shadow-lg flex items-center justify-center gap-2">
+        <button id="btnCreateRoom" onclick="createOnlineRoom()" class="btn-rose w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-black shadow-lg flex items-center justify-center gap-2 disabled:opacity-50">
           <span>🌐 إنشاء غرفة أونلاين جديدة</span>
         </button>
 
         <div class="flex items-center gap-2">
           <input id="joinCodeInput" type="text" maxlength="6" placeholder="كود الغرفة (مثال: Z4K9M)" class="flex-1 px-4 py-3 rounded-2xl bg-zbg border border-white/20 text-white text-sm font-black uppercase tracking-widest text-center placeholder:text-white/35 placeholder:tracking-normal focus:outline-none focus:border-zpink" />
-          <button id="btnJoinRoom" onclick="joinOnlineRoom()" class="btn-emerald px-5 py-3 rounded-2xl text-sm font-black text-white shrink-0">
+          <button id="btnJoinRoom" onclick="joinOnlineRoom()" class="btn-emerald px-5 py-3 rounded-2xl text-sm font-black text-white shrink-0 disabled:opacity-50">
             انضمام 🚪
           </button>
         </div>
@@ -332,16 +344,15 @@
 
       <!-- اللعب المحلي -->
       <button onclick="startLocalMode()" class="w-full py-3 px-4 rounded-2xl bg-zsurface hover:bg-white/10 border border-white/15 text-white text-sm font-extrabold transition flex items-center justify-center gap-2">
-        <span>📱 لعب محلي (جهاز واحد — Pass &amp; Play)</span>
+        <span>📱 اللعب المحلي (جهاز واحد — Pass &amp; Play)</span>
       </button>
     </div>
   </div>
 
   <!-- =========================================================================
-       2. غرفة الانتظار وتوزيع الفرق والأدوار (Pre-Game Waiting Lobby)
+       2. غرفة الانتظار وتوزيع الفرق والأدوار (Waiting Room)
   ========================================================================= -->
   <div id="waitingLobbyScreen" class="hidden min-h-screen pb-12">
-    <!-- هيدر غرفة الانتظار -->
     <header class="sticky top-0 z-30 backdrop-blur-lg bg-[#0f1410]/92 border-b border-zpink/25">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -365,9 +376,12 @@
           </div>
         </div>
 
-        <button onclick="leaveToLobby()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-950/60 hover:bg-red-900/70 border border-red-500/40 text-red-200 transition">
-          مغادرة الغرفة 🚪
-        </button>
+        <div class="flex items-center gap-2">
+          <span id="waitingConnStatus" class="px-3 py-1.5 rounded-xl bg-zgreen/35 border border-zgreen-light text-green-200 text-xs font-bold">🟢 متصل</span>
+          <button onclick="leaveToLobby()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-red-950/60 hover:bg-red-900/70 border border-red-500/40 text-red-200 transition">
+            مغادرة الغرفة 🚪
+          </button>
+        </div>
       </div>
     </header>
 
@@ -393,11 +407,11 @@
       <section id="waitingAdminBar" class="hidden glass-panel rounded-3xl p-4 sm:p-5 border-2 border-zgreen-light space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+            <div class="text-sm sm:text-base font-black text-white flex items-center gap-2 flex-wrap">
               <span>👑 تحكم الأدمن في الغرفة</span>
               <span id="waitingSpyStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-zbg border border-zpink/40 text-zpink"></span>
             </div>
-            <p class="text-xs text-white/70 mt-0.5">يمكنك تعيين السباي ماستر واللاعبين لكل شخص من الأزرار بجانب اسمه، أو استخدام التوزيع العشوائي.</p>
+            <p class="text-xs text-white/70 mt-0.5">عيّن السباي ماستر واللاعبين لكل شخص من الأزرار بجانب اسمه، أو استخدم التوزيع العشوائي.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -434,7 +448,6 @@
             <span id="waitingGreenCount" class="px-2.5 py-1 rounded-xl bg-zgreen/45 text-white text-xs font-black">0 لاعب</span>
           </div>
 
-          <!-- خانة السباي ماستر الأخضر -->
           <div class="rounded-2xl p-3.5 bg-zbg/90 border border-zgreen-light/60 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-black text-zgreen-light flex items-center gap-1.5">🕵️ السباي ماستر (يرى الألوان السرية)</span>
@@ -445,7 +458,6 @@
             <div id="slot_green_spy" class="space-y-2"></div>
           </div>
 
-          <!-- خانة لاعبي الفريق الأخضر -->
           <div class="rounded-2xl p-3.5 bg-zbg/70 border border-white/10 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-white/85">👥 اللاعبون (المخمنون)</span>
@@ -470,7 +482,6 @@
             <span id="waitingPinkCount" class="px-2.5 py-1 rounded-xl bg-zpink/25 text-zpink text-xs font-black">0 لاعب</span>
           </div>
 
-          <!-- خانة السباي ماستر الوردي -->
           <div class="rounded-2xl p-3.5 bg-zbg/90 border border-zpink/60 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-black text-zpink flex items-center gap-1.5">🕵️ السباي ماستر (يرى الألوان السرية)</span>
@@ -481,7 +492,6 @@
             <div id="slot_pink_spy" class="space-y-2"></div>
           </div>
 
-          <!-- خانة لاعبي الفريق الوردي -->
           <div class="rounded-2xl p-3.5 bg-zbg/70 border border-white/10 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold text-white/85">👥 اللاعبون (المخمنون)</span>
@@ -494,7 +504,7 @@
         </div>
       </section>
 
-      <!-- منطقة بانتظار التوزيع (Unassigned) -->
+      <!-- منطقة بانتظار التوزيع -->
       <section class="glass-panel rounded-3xl p-5 border border-white/15 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
@@ -511,7 +521,6 @@
        3. شاشة اللعبة الرئيسية (أونلاين أو محلي)
   ========================================================================= -->
   <div id="gameScreen" class="hidden pb-24">
-    <!-- الهيدر العلوي -->
     <header class="sticky top-0 z-30 backdrop-blur-lg bg-[#0f1410]/92 border-b border-zpink/25">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5">
@@ -772,7 +781,6 @@
         <button onclick="togglePlayersDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
       </div>
 
-      <!-- كود الغرفة والنسخ -->
       <div class="rounded-2xl p-3.5 bg-zbg border border-zpink/35 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -786,12 +794,10 @@
         </div>
       </div>
 
-      <!-- زر العودة لغرفة الانتظار للأدمن -->
       <button id="btnReturnToWaitingLobby" onclick="adminReturnToWaitingLobby()" class="hidden w-full py-2.5 rounded-xl bg-zgreen/45 hover:bg-zgreen border border-zpink/40 text-white text-xs font-black transition">
         🏠 العودة لغرفة الانتظار لإعادة التوزيع
       </button>
 
-      <!-- اختيار دورك الشخصي -->
       <div class="space-y-2">
         <div class="text-xs font-extrabold text-white/80">تغيير دورك:</div>
         <div class="grid grid-cols-2 gap-2">
@@ -802,7 +808,6 @@
         </div>
       </div>
 
-      <!-- قائمة اللاعبين مع تحكم الأدمن -->
       <div id="playersListContainer" class="flex-1 space-y-3 pt-1"></div>
     </div>
   </div>
@@ -890,7 +895,7 @@
         </div>
 
         <button type="button" id="btnToggleAdminMiniMap" onclick="toggleAdminMiniMap()" class="w-full py-2.5 px-4 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-400/45 text-red-200 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2">
-          <span>👁️ إظهار خريطة الألوان السرية — تحذير: قد تحرق اللعبة إن كنت لاعباً</span>
+          <span>👁️ إظهار خريطة الألوان السرية ⚠️ (تحذير: قد تحرق اللعبة إن كنت لاعباً)</span>
         </button>
 
         <div id="adminMiniMapContainer" class="hidden space-y-3 pt-1">
@@ -931,30 +936,21 @@
   </div>
 
   <!-- =========================================================================
-       منطق اللعبة + مزامنة Firebase Firestore للغرف الأونلاين
+       منطق اللعبة + نظام PeerJS للغرف الأونلاين المباشرة
   ========================================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    let firebaseConfig = null;
-    try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        firebaseConfig = JSON.parse(__firebase_config);
+  <script>
+    /* إعدادات PeerJS مع خوادم STUN من Google لضمان الاتصال عبر الواي فاي وبيانات الهاتف */
+    const PEER_CONFIG = {
+      debug: 1,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
       }
-    } catch (e) {
-      firebaseConfig = null;
-    }
+    };
 
-    let app = null;
-    let auth = null;
-    let db = null;
-    let currentUser = null;
-    let roomUnsubscribe = null;
-
-    /* بنك الكلمات العربية (120+ كلمة) */
+    /* بنك الكلمات العربية (120 كلمة) */
     const ARABIC_WORD_BANK = [
       "زمرد", "بحر", "قمر", "صحراء", "مفتاح", "ساعة", "جسر", "نخلة", "عطر", "تاج",
       "سفينة", "بركان", "ثلج", "فانوس", "خريطة", "سيف", "مرآة", "قطار", "طائرة", "غابة",
@@ -972,8 +968,16 @@
 
     const ROLE_CYCLE = ['green', 'pink', 'neutral', 'assassin'];
 
+    /* متغيرات شبكة PeerJS */
+    let peer = null;
+    let hostConn = null;          // اتصال العميل بالمضيف (Host)
+    const clientConns = {};       // اتصالات المضيف باللاعبين { peerId: DataConnection }
+    let myPeerId = null;
+
+    /* الحالة العامة للعبة */
     const state = {
       mode: 'welcome',           // 'welcome' | 'online' | 'local'
+      isHost: false,
       roomStatus: 'waiting',     // 'waiting' | 'playing'
       roomCode: null,
       hostUid: null,
@@ -1014,39 +1018,29 @@
       } catch (e) {}
     }
 
-    async function initFirebase() {
-      checkInviteUrlParam();
+    function setLobbyStatus(text, colorClass) {
       const badge = document.getElementById('lobbyConnBadge');
-      if (!firebaseConfig) {
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-zpink"></span><span>وضع اللعب المحلي جاهز (السيرفر غير مهيأ)</span>';
-        return;
-      }
-
-      try {
-        app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-green-400"></span><span class="text-green-300">متصل بالسيرفر الأونلاين 🟢</span>';
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-400"></span><span class="text-red-300">تعذر الاتصال بالسيرفر — يمكنك اللعب محلياً</span>';
-      }
+      const dotColor = colorClass === 'green' ? 'bg-green-400' : colorClass === 'yellow' ? 'bg-yellow-400 animate-pulse' : 'bg-red-400';
+      const txtColor = colorClass === 'green' ? 'text-green-300' : colorClass === 'yellow' ? 'text-yellow-200' : 'text-red-300';
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span class="${txtColor}">${text}</span>`;
     }
 
-    function getRoomRef(code) {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    function showLobbyError(msg) {
+      document.getElementById('lobbyErrorText').textContent = msg;
+      document.getElementById('lobbyErrorBox').classList.remove('hidden');
+      document.getElementById('btnCreateRoom').disabled = false;
+      document.getElementById('btnJoinRoom').disabled = false;
+      setLobbyStatus('خطأ في الاتصال — حاول مجدداً 🔴', 'red');
     }
 
-    /* المؤثرات الصوتية */
+    function clearLobbyError() {
+      document.getElementById('lobbyErrorBox').classList.add('hidden');
+      setLobbyStatus('جاهز للعب الأونلاين المباشر (PeerJS) 🟢', 'green');
+    }
+
+    /* =========================================================================
+       المؤثرات الصوتية (Web Audio API)
+    ========================================================================= */
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -1109,7 +1103,9 @@
       showToast(soundEnabled ? 'تم تشغيل الصوت 🔊' : 'تم كتم الصوت 🔇');
     }
 
-    /* أدوات مساعدة */
+    /* =========================================================================
+       أدوات مساعدة
+    ========================================================================= */
     function shuffleArray(arr) {
       const copy = arr.slice();
       for (let i = copy.length - 1; i > 0; i--) {
@@ -1177,21 +1173,25 @@
 
     function copyInviteLink() {
       if (!state.roomCode) return;
-      const base = window.location.href.split('?')[0];
-      const inviteUrl = `${base}?room=${state.roomCode}`;
+      const inviteUrl = window.location.origin + window.location.pathname + '?room=' + state.roomCode;
       copyTextFallback(inviteUrl, 'تم نسخ رابط الدعوة المباشر 🔗 أرسله لأصدقائك!');
+    }
+
+    function getPlayerNameOrDefault() {
+      const val = document.getElementById('playerNameInput').value.trim();
+      return val || ('لاعب ' + Math.floor(100 + Math.random() * 900));
     }
 
     /* الصلاحيات */
     function isAdmin() {
       if (state.mode === 'local') return true;
-      return currentUser && state.hostUid === currentUser.uid;
+      return state.isHost;
     }
 
     function getMyRole() {
       if (state.mode === 'local') return 'local';
-      if (!currentUser || !state.players[currentUser.uid]) return 'none';
-      return state.players[currentUser.uid].role || 'none';
+      if (!myPeerId || !state.players[myPeerId]) return 'none';
+      return state.players[myPeerId].role || 'none';
     }
 
     function isMyRoleSpymaster() {
@@ -1215,123 +1215,44 @@
     }
 
     /* =========================================================================
-       إنشاء غرفة / الانضمام / اللعب المحلي
+       معمارية PeerJS (المضيف هو مصدر الحقيقة الوحيد Host-Authoritative)
     ========================================================================= */
-    function getPlayerNameOrDefault() {
-      const val = document.getElementById('playerNameInput').value.trim();
-      return val || ('لاعب ' + Math.floor(100 + Math.random() * 900));
-    }
-
-    async function createOnlineRoom() {
-      if (!currentUser || !db) {
-        showToast('السيرفر غير متصل بعد، جرب بعد لحظات أو العب محلياً.', 'error');
-        return;
-      }
-
-      const name = getPlayerNameOrDefault();
-      state.myName = name;
-      const code = generateRoomCode();
-      const words = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
-      const roles = buildBalancedRoles('green');
-
-      const roomData = {
-        code: code,
-        status: 'waiting', // تبدأ بغرفة الانتظار لتوزيع السباي ماستر واللاعبين
-        hostUid: currentUser.uid,
-        players: {
-          [currentUser.uid]: { name: name, role: 'none' }
-        },
-        words: words,
-        roles: roles,
-        revealed: Array(25).fill(false),
-        selectedIndices: [],
-        startingTeam: 'green',
-        currentTurn: 'green',
-        phase: 'spymaster',
-        activeClue: null,
-        history: [],
-        gameOver: false,
-        winner: null,
-        winReason: '',
-        updatedAt: Date.now()
+    function serializeRoomState() {
+      return {
+        code: state.roomCode,
+        status: state.roomStatus,
+        hostUid: state.hostUid,
+        players: state.players,
+        words: state.words,
+        roles: state.roles,
+        revealed: state.revealed,
+        selectedIndices: Array.from(state.selected),
+        startingTeam: state.startingTeam,
+        currentTurn: state.currentTurn,
+        phase: state.phase,
+        activeClue: state.activeClue,
+        history: state.history,
+        gameOver: state.gameOver,
+        winner: state.winner,
+        winReason: state.winReason
       };
-
-      try {
-        await setDoc(getRoomRef(code), roomData);
-        enterOnlineRoom(code);
-        showToast(`تم إنشاء الغرفة ${code} بنجاح! وزّع اللاعبين وابدأ 🚀`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('حدث خطأ أثناء إنشاء الغرفة، حاول مجدداً.', 'error');
-      }
     }
 
-    async function joinOnlineRoom() {
-      if (!currentUser || !db) {
-        showToast('السيرفر غير متصل بعد، جرب بعد لحظات.', 'error');
-        return;
-      }
-
-      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
-      if (code.length < 4) {
-        showToast('يرجى إدخال كود الغرفة بشكل صحيح.', 'error');
-        return;
-      }
-
-      const name = getPlayerNameOrDefault();
-      state.myName = name;
-
-      try {
-        const snap = await getDoc(getRoomRef(code));
-        if (!snap.exists()) {
-          showToast('لم يتم العثور على غرفة بهذا الكود!', 'error');
-          return;
+    function broadcastStateToClients(toastPayload) {
+      if (!state.isHost) return;
+      const payload = {
+        type: 'STATE_SYNC',
+        state: serializeRoomState(),
+        toast: toastPayload || null
+      };
+      Object.values(clientConns).forEach(conn => {
+        if (conn && conn.open) {
+          try { conn.send(payload); } catch (e) {}
         }
-
-        const data = snap.data();
-        const existingRole = (data.players && data.players[currentUser.uid] && data.players[currentUser.uid].role)
-          ? data.players[currentUser.uid].role
-          : 'none';
-
-        await updateDoc(getRoomRef(code), {
-          [`players.${currentUser.uid}`]: { name: name, role: existingRole }
-        });
-
-        enterOnlineRoom(code);
-        showToast(`تم الانضمام إلى الغرفة ${code} بنجاح! 🎉`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('تعذر الانضمام للغرفة، تأكد من الكود.', 'error');
-      }
+      });
     }
 
-    function enterOnlineRoom(code) {
-      if (roomUnsubscribe) roomUnsubscribe();
-      state.mode = 'online';
-      state.roomCode = code;
-      state.spySelected.clear();
-      state.spyColorsShown = true;
-
-      document.getElementById('welcomeScreen').classList.add('hidden');
-
-      roomUnsubscribe = onSnapshot(
-        getRoomRef(code),
-        (snap) => {
-          if (!snap.exists()) {
-            showToast('تم إغلاق الغرفة.', 'error');
-            leaveToLobby();
-            return;
-          }
-          applyRemoteRoomData(snap.data());
-        },
-        (err) => {
-          console.error('Room snapshot error:', err);
-          showToast('انقطع الاتصال بالغرفة مؤقتاً...', 'error');
-        }
-      );
-    }
-
-    function applyRemoteRoomData(data) {
+    function applyRoomStateAndRender(data, toastPayload) {
       const wasGameOver = state.gameOver;
       const prevPhase = state.phase;
 
@@ -1353,7 +1274,7 @@
 
       if (prevPhase !== state.phase) state.spySelected.clear();
 
-      // التبديل بين شاشة غرفة الانتظار وشاشة اللعب
+      document.getElementById('welcomeScreen').classList.add('hidden');
       const waitEl = document.getElementById('waitingLobbyScreen');
       const gameEl = document.getElementById('gameScreen');
 
@@ -1367,6 +1288,10 @@
         renderAll();
       }
 
+      if (toastPayload && toastPayload.message) {
+        showToast(toastPayload.message, toastPayload.type);
+      }
+
       if (state.gameOver && !wasGameOver) {
         showVictoryModal(state.winner, state.winReason);
       } else if (!state.gameOver && wasGameOver) {
@@ -1374,96 +1299,408 @@
       }
     }
 
-    async function syncRoomPatch(patch) {
-      if (state.mode !== 'online' || !state.roomCode || !currentUser || !db) return;
-      try {
-        patch.updatedAt = Date.now();
-        await updateDoc(getRoomRef(state.roomCode), patch);
-      } catch (err) {
-        console.error('Sync error:', err);
-        showToast('تعذر مزامنة الحركة مع الغرفة.', 'error');
+    function sendActionToHost(action) {
+      if (state.mode === 'online') {
+        if (state.isHost) {
+          handleHostAction(myPeerId, action);
+        } else if (hostConn && hostConn.open) {
+          hostConn.send({ type: 'CLIENT_ACTION', action });
+        } else {
+          showToast('انقطع الاتصال بمضيف الغرفة!', 'error');
+        }
+      }
+    }
+
+    /* معالجة جميع الأوامر على جهاز المضيف (Host) */
+    function handleHostAction(senderUid, action) {
+      if (!state.isHost) return;
+      let toastMsg = null;
+
+      if (action.type === 'ASSIGN_ROLE') {
+        const targetUid = action.targetUid;
+        const newRole = action.newRole;
+        if (senderUid !== state.hostUid && senderUid !== targetUid) return;
+        const target = state.players[targetUid];
+        if (!target) return;
+
+        if (newRole === 'green_spy' || newRole === 'pink_spy') {
+          const demoteRole = newRole === 'green_spy' ? 'green_op' : 'pink_op';
+          Object.entries(state.players).forEach(([uid, p]) => {
+            if (uid !== targetUid && p.role === newRole) p.role = demoteRole;
+          });
+        }
+        target.role = newRole;
+      }
+
+      else if (action.type === 'SEND_CLUE') {
+        const needed = state.currentTurn === 'green' ? 'green_spy' : 'pink_spy';
+        if (state.phase !== 'spymaster' || state.gameOver) return;
+        if (!state.players[senderUid] || state.players[senderUid].role !== needed) return;
+
+        const word = (action.word || '').trim();
+        const countLabel = action.countLabel || '1';
+        if (!word) return;
+
+        const isUnlimited = (countLabel === '∞' || countLabel === '0');
+        const remainingGuesses = isUnlimited ? -1 : (parseInt(countLabel, 10) + 1);
+        state.history.unshift({ team: state.currentTurn, word, countLabel, revealedWords: [] });
+        state.activeClue = { team: state.currentTurn, word, countLabel, remainingGuesses };
+        state.phase = 'guessing';
+        state.selected.clear();
+        const teamName = state.currentTurn === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
+        toastMsg = { message: 'تم إرسال التلميح! دور التخمين الآن لـ ' + teamName, type: 'success' };
+      }
+
+      else if (action.type === 'TOGGLE_SELECT') {
+        const needed = state.currentTurn === 'green' ? 'green_op' : 'pink_op';
+        if (state.phase !== 'guessing' || state.gameOver) return;
+        if (!state.players[senderUid] || state.players[senderUid].role !== needed) return;
+        const idx = action.idx;
+        if (state.revealed[idx]) return;
+
+        if (state.selected.has(idx)) state.selected.delete(idx);
+        else state.selected.add(idx);
+      }
+
+      else if (action.type === 'CLEAR_SELECTIONS') {
+        const needed = state.currentTurn === 'green' ? 'green_op' : 'pink_op';
+        if (state.phase !== 'guessing' || state.gameOver) return;
+        if (!state.players[senderUid] || state.players[senderUid].role !== needed) return;
+        state.selected.clear();
+      }
+
+      else if (action.type === 'CONFIRM_CARD') {
+        const needed = state.currentTurn === 'green' ? 'green_op' : 'pink_op';
+        if (state.phase !== 'guessing' || state.gameOver) return;
+        if (!state.players[senderUid] || state.players[senderUid].role !== needed) return;
+        toastMsg = executeCardReveal(action.idx);
+      }
+
+      else if (action.type === 'END_TURN') {
+        const needed = state.currentTurn === 'green' ? 'green_op' : 'pink_op';
+        if (state.phase !== 'guessing' || state.gameOver) return;
+        if (!state.players[senderUid] || state.players[senderUid].role !== needed) return;
+        const nextTeam = state.currentTurn === 'green' ? 'pink' : 'green';
+        state.currentTurn = nextTeam;
+        state.phase = 'spymaster';
+        state.activeClue = null;
+        state.selected.clear();
+        const nextTeamName = nextTeam === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
+        toastMsg = { message: 'انتقل الدور إلى سباي ماستر ' + nextTeamName };
+      }
+
+      const snap = serializeRoomState();
+      applyRoomStateAndRender(snap, toastMsg);
+      broadcastStateToClients(toastMsg);
+    }
+
+    function executeCardReveal(idx) {
+      if (state.revealed[idx] || state.gameOver) return null;
+      state.revealed[idx] = true;
+      state.selected.delete(idx);
+
+      const role = state.roles[idx];
+      const word = state.words[idx];
+      if (state.history.length > 0) {
+        state.history[0].revealedWords.push({ word, role });
+      }
+
+      const nextTurnTeam = state.currentTurn === 'green' ? 'pink' : 'green';
+
+      if (role === 'assassin') {
+        playSound('assassin');
+        state.selected.clear();
+        state.gameOver = true;
+        state.winner = nextTurnTeam;
+        state.winReason = `تم كشف بطاقة القاتل (${word} ☠️) — خسارة فورية!`;
+        return { message: state.winReason, type: 'error' };
+      }
+
+      if (countRemaining('green') === 0) {
+        playSound('win');
+        state.selected.clear();
+        state.gameOver = true;
+        state.winner = 'green';
+        state.winReason = 'أكمل الفريق الأخضر جميع بطاقاته بنجاح! 💚';
+        return { message: state.winReason, type: 'success' };
+      }
+      if (countRemaining('pink') === 0) {
+        playSound('win');
+        state.selected.clear();
+        state.gameOver = true;
+        state.winner = 'pink';
+        state.winReason = 'أكمل الفريق الوردي جميع بطاقاته بنجاح! 🌸';
+        return { message: state.winReason, type: 'success' };
+      }
+
+      if (role === state.currentTurn) {
+        playSound('correct');
+        if (state.activeClue && state.activeClue.remainingGuesses > 0) {
+          state.activeClue.remainingGuesses--;
+          if (state.activeClue.remainingGuesses <= 0) {
+            state.currentTurn = nextTurnTeam;
+            state.phase = 'spymaster';
+            state.activeClue = null;
+            state.selected.clear();
+            return { message: `إجابة صحيحة "${word}"! استنفدت المحاولات وانتهى الدور ✨`, type: 'success' };
+          }
+        }
+        return { message: `إجابة صحيحة! "${word}" لفريقك ✨`, type: 'success' };
+      }
+
+      playSound('wrong');
+      state.selected.clear();
+      state.currentTurn = nextTurnTeam;
+      state.phase = 'spymaster';
+      state.activeClue = null;
+
+      if (role === 'neutral') {
+        return { message: `بطاقة "${word}" محايدة! انتهى دور الفريق.`, type: 'error' };
+      } else {
+        const oppName = role === 'green' ? 'الفريق الأخضر' : 'الفريق الوردي';
+        return { message: `بطاقة "${word}" تتبع ${oppName}! انتهى دور الفريق.`, type: 'error' };
       }
     }
 
     /* =========================================================================
-       تعيين الأدوار (ذاتي أو بواسطة الأدمن) + التوزيع العشوائي
+       إنشاء غرفة أونلاين / الانضمام عبر PeerJS
     ========================================================================= */
-    async function assignPlayerRole(targetUid, newRole) {
-      if (state.mode !== 'online' || !currentUser || !state.roomCode) return;
-      if (targetUid !== currentUser.uid && !isAdmin()) {
-        showToast('فقط أدمن الغرفة يمكنه تغيير أدوار الآخرين.', 'error');
+    function cleanupPeer() {
+      try {
+        Object.values(clientConns).forEach(c => { try { c.close(); } catch (e) {} });
+        Object.keys(clientConns).forEach(k => delete clientConns[k]);
+        if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+      } catch (e) {}
+    }
+
+    function createOnlineRoom() {
+      if (typeof Peer === 'undefined') {
+        showLobbyError('تعذر تحميل مكتبة الاتصال (PeerJS). تأكد من اتصال الإنترنت وحاول مجدداً.');
         return;
       }
 
-      const targetPlayer = state.players[targetUid];
-      if (!targetPlayer) return;
+      clearLobbyError();
+      document.getElementById('btnCreateRoom').disabled = true;
+      document.getElementById('btnJoinRoom').disabled = true;
+      setLobbyStatus('جاري إنشاء الغرفة... ⏳', 'yellow');
 
-      const patch = {};
-      // إذا كان الدور الجديد سباي ماستر، ننقل السباي ماستر السابق لنفس الفريق إلى لاعب عادي تلقائياً
-      if (newRole === 'green_spy' || newRole === 'pink_spy') {
-        const demoteRole = newRole === 'green_spy' ? 'green_op' : 'pink_op';
-        Object.entries(state.players).forEach(([uid, p]) => {
-          if (uid !== targetUid && p.role === newRole) {
-            patch[`players.${uid}`] = { name: p.name, role: demoteRole };
+      cleanupPeer();
+      const name = getPlayerNameOrDefault();
+      state.myName = name;
+      const code = generateRoomCode();
+      const roomPeerId = 'zumurud-room-' + code;
+
+      peer = new Peer(roomPeerId, PEER_CONFIG);
+
+      peer.on('open', (id) => {
+        myPeerId = id;
+        state.mode = 'online';
+        state.isHost = true;
+        state.roomCode = code;
+        state.hostUid = id;
+        state.roomStatus = 'waiting';
+        state.players = { [id]: { name: name, role: 'none' } };
+        state.words = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
+        state.startingTeam = 'green';
+        state.roles = buildBalancedRoles('green');
+        state.revealed = Array(25).fill(false);
+        state.selected.clear();
+        state.spySelected.clear();
+        state.currentTurn = 'green';
+        state.phase = 'spymaster';
+        state.spyColorsShown = true;
+        state.activeClue = null;
+        state.history = [];
+        state.gameOver = false;
+        state.winner = null;
+        state.winReason = '';
+
+        document.getElementById('btnCreateRoom').disabled = false;
+        document.getElementById('btnJoinRoom').disabled = false;
+        setLobbyStatus('متصل بالغرفة 🟢', 'green');
+        applyRoomStateAndRender(serializeRoomState(), { message: `تم إنشاء الغرفة ${code} بنجاح! وزّع اللاعبين وابدأ 🚀`, type: 'success' });
+      });
+
+      peer.on('connection', (conn) => {
+        conn.on('open', () => {
+          clientConns[conn.peer] = conn;
+        });
+
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'JOIN_REQUEST') {
+            const pName = (msg.name || 'لاعب').slice(0, 20);
+            if (!state.players[conn.peer]) {
+              state.players[conn.peer] = { name: pName, role: 'none' };
+            }
+            const snap = serializeRoomState();
+            applyRoomStateAndRender(snap, { message: `انضم ${pName} إلى الغرفة 🎉`, type: 'success' });
+            broadcastStateToClients({ message: `انضم ${pName} إلى الغرفة 🎉`, type: 'success' });
+          } else if (msg.type === 'CLIENT_ACTION') {
+            handleHostAction(conn.peer, msg.action);
           }
         });
-      }
 
-      patch[`players.${targetUid}`] = { name: targetPlayer.name, role: newRole };
-      await syncRoomPatch(patch);
-      playSound('select');
+        conn.on('close', () => {
+          const leftName = state.players[conn.peer] ? state.players[conn.peer].name : null;
+          delete clientConns[conn.peer];
+          delete state.players[conn.peer];
+          const snap = serializeRoomState();
+          applyRoomStateAndRender(snap, leftName ? { message: `غادر ${leftName} الغرفة.` } : null);
+          broadcastStateToClients(leftName ? { message: `غادر ${leftName} الغرفة.` } : null);
+        });
+      });
+
+      peer.on('error', (err) => {
+        console.error('PeerJS Host error:', err);
+        showLobbyError('تعذر إنشاء الغرفة (' + (err.type || 'خطأ شبكة') + '). حاول مرة أخرى.');
+      });
     }
 
-    async function setMyOnlineRole(roleKey) {
-      if (!currentUser) return;
-      await assignPlayerRole(currentUser.uid, roleKey);
+    function joinOnlineRoom() {
+      if (typeof Peer === 'undefined') {
+        showLobbyError('تعذر تحميل مكتبة الاتصال (PeerJS). تأكد من اتصال الإنترنت.');
+        return;
+      }
+
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast('يرجى إدخال كود الغرفة بشكل صحيح (5 أحرف).', 'error');
+        return;
+      }
+
+      clearLobbyError();
+      document.getElementById('btnCreateRoom').disabled = true;
+      document.getElementById('btnJoinRoom').disabled = true;
+      setLobbyStatus('جاري الاتصال بالغرفة ' + code + '... ⏳', 'yellow');
+
+      cleanupPeer();
+      const name = getPlayerNameOrDefault();
+      state.myName = name;
+      const targetHostId = 'zumurud-room-' + code;
+
+      peer = new Peer(undefined, PEER_CONFIG);
+
+      let connectTimeout = setTimeout(() => {
+        if (state.mode !== 'online') {
+          cleanupPeer();
+          showLobbyError('انتهت مهلة الاتصال. تأكد من صحة كود الغرفة وأن منشئ الغرفة ما زال فاتحاً الصفحة.');
+        }
+      }, 12000);
+
+      peer.on('open', (id) => {
+        myPeerId = id;
+        hostConn = peer.connect(targetHostId, { reliable: true });
+
+        hostConn.on('open', () => {
+          clearTimeout(connectTimeout);
+          state.mode = 'online';
+          state.isHost = false;
+          state.roomCode = code;
+          state.spyColorsShown = true;
+          document.getElementById('btnCreateRoom').disabled = false;
+          document.getElementById('btnJoinRoom').disabled = false;
+          hostConn.send({ type: 'JOIN_REQUEST', name: name });
+        });
+
+        hostConn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'STATE_SYNC' && msg.state) {
+            applyRoomStateAndRender(msg.state, msg.toast);
+          }
+        });
+
+        hostConn.on('close', () => {
+          if (state.mode === 'online') {
+            showToast('انقطع الاتصال بمضيف الغرفة.', 'error');
+            leaveToLobby();
+          }
+        });
+
+        hostConn.on('error', (err) => {
+          clearTimeout(connectTimeout);
+          console.error('Connection error:', err);
+          showLobbyError('تعذر الاتصال بالغرفة. تأكد من الكود وحاول مجدداً.');
+        });
+      });
+
+      peer.on('error', (err) => {
+        clearTimeout(connectTimeout);
+        console.error('PeerJS Client error:', err);
+        if (err.type === 'peer-unavailable') {
+          showLobbyError('لم يتم العثور على غرفة بالكود "' + code + '". تأكد من الكود أو أن المضيف أنشأ الغرفة.');
+        } else {
+          showLobbyError('حدث خطأ في الاتصال (' + (err.type || 'شبكة') + '). حاول مجدداً.');
+        }
+      });
+    }
+
+    /* =========================================================================
+       تعيين الأدوار + غرفة الانتظار
+    ========================================================================= */
+    function assignPlayerRole(targetUid, newRole) {
+      if (state.mode !== 'online') return;
+      playSound('select');
+      sendActionToHost({ type: 'ASSIGN_ROLE', targetUid, newRole });
+    }
+
+    function setMyOnlineRole(roleKey) {
+      if (!myPeerId) return;
       state.spyColorsShown = true;
+      assignPlayerRole(myPeerId, roleKey);
       showToast('تم تحديث دورك بنجاح ✓', 'success');
     }
 
-    async function adminRandomizeTeams() {
+    function adminRandomizeTeams() {
       if (!isAdmin() || state.mode !== 'online') return;
       const uids = shuffleArray(Object.keys(state.players));
       if (uids.length === 0) return;
 
-      const patch = {};
       uids.forEach((uid, idx) => {
-        const p = state.players[uid];
         let role = 'green_op';
         if (idx === 0) role = 'green_spy';
         else if (idx === 1) role = 'pink_spy';
         else role = (idx % 2 === 0) ? 'green_op' : 'pink_op';
-        patch[`players.${uid}`] = { name: p.name, role: role };
+        state.players[uid].role = role;
       });
 
-      await syncRoomPatch(patch);
       playSound('correct');
-      showToast('تم توزيع الفرق والسباي ماستر عشوائياً 🎲', 'success');
+      const snap = serializeRoomState();
+      const toast = { message: 'تم توزيع الفرق والسباي ماستر عشوائياً 🎲', type: 'success' };
+      applyRoomStateAndRender(snap, toast);
+      broadcastStateToClients(toast);
     }
 
-    async function adminStartGameFromLobby() {
+    function adminStartGameFromLobby() {
       if (!isAdmin() || state.mode !== 'online') return;
-      await syncRoomPatch({
-        status: 'playing',
-        revealed: Array(25).fill(false),
-        selectedIndices: [],
-        currentTurn: state.startingTeam,
-        phase: 'spymaster',
-        activeClue: null,
-        history: [],
-        gameOver: false,
-        winner: null,
-        winReason: ''
-      });
+      state.roomStatus = 'playing';
+      state.revealed = Array(25).fill(false);
+      state.selected.clear();
+      state.spySelected.clear();
+      state.currentTurn = state.startingTeam;
+      state.phase = 'spymaster';
+      state.activeClue = null;
+      state.history = [];
+      state.gameOver = false;
+      state.winner = null;
+      state.winReason = '';
+
       playSound('correct');
-      showToast('انطلقت المباراة! حظاً موفقاً للفريقين 🚀', 'success');
+      const snap = serializeRoomState();
+      const toast = { message: 'انطلقت المباراة! حظاً موفقاً للفريقين 🚀', type: 'success' };
+      applyRoomStateAndRender(snap, toast);
+      broadcastStateToClients(toast);
     }
 
-    async function adminReturnToWaitingLobby() {
+    function adminReturnToWaitingLobby() {
       if (!isAdmin() || state.mode !== 'online') return;
       togglePlayersDrawer();
-      await syncRoomPatch({ status: 'waiting' });
-      showToast('تمت العودة لغرفة الانتظار لتوزيع الأدوار 🏠');
+      state.roomStatus = 'waiting';
+      const snap = serializeRoomState();
+      const toast = { message: 'تمت العودة لغرفة الانتظار لتوزيع الأدوار 🏠' };
+      applyRoomStateAndRender(snap, toast);
+      broadcastStateToClients(toast);
     }
 
     function renderWaitingLobby() {
@@ -1482,7 +1719,6 @@
       document.getElementById('waitingPinkCount').textContent = `${slots.pink_spy.length + slots.pink_op.length} لاعب`;
       document.getElementById('waitingUnassignedCount').textContent = slots.none.length;
 
-      // حالة جاهزية السباي ماستر
       const statusBadge = document.getElementById('waitingSpyStatusBadge');
       if (slots.green_spy.length > 0 && slots.pink_spy.length > 0) {
         statusBadge.textContent = '✓ السباي ماستر جاهزان للبدء';
@@ -1493,7 +1729,7 @@
       }
 
       const renderPlayerRow = (p) => {
-        const isMe = currentUser && p.uid === currentUser.uid;
+        const isMe = myPeerId && p.uid === myPeerId;
         const isHost = p.uid === state.hostUid;
         const adminControls = admin ? `
           <div class="flex flex-wrap gap-1 mt-2 pt-2 border-t border-white/10">
@@ -1527,9 +1763,13 @@
       document.getElementById('slot_none').innerHTML = slots.none.length ? slots.none.map(renderPlayerRow).join('') : '<div class="col-span-full text-xs text-white/45 text-center py-2">تم توزيع جميع اللاعبين ✓</div>';
     }
 
+    /* =========================================================================
+       وضع اللعب المحلي + الخروج للوبي
+    ========================================================================= */
     function startLocalMode() {
-      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      cleanupPeer();
       state.mode = 'local';
+      state.isHost = true;
       state.roomStatus = 'playing';
       state.roomCode = null;
       state.hostUid = null;
@@ -1547,8 +1787,9 @@
     }
 
     function leaveToLobby() {
-      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      cleanupPeer();
       state.mode = 'welcome';
+      state.isHost = false;
       state.roomCode = null;
       closeVictoryModal();
       closeAdminModal();
@@ -1557,6 +1798,7 @@
       document.getElementById('waitingLobbyScreen').classList.add('hidden');
       document.getElementById('gameScreen').classList.add('hidden');
       document.getElementById('welcomeScreen').classList.remove('hidden');
+      clearLobbyError();
     }
 
     function resetLocalRound() {
@@ -1575,34 +1817,35 @@
       renderAll();
     }
 
-    async function startNewRandomRound() {
+    function startNewRandomRound() {
       if (!isAdmin()) {
         showToast('فقط أدمن الغرفة يمكنه بدء جولة جديدة.', 'error');
         return;
       }
-      const words = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
-      const roles = buildBalancedRoles(state.startingTeam);
+      state.words = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
+      state.roles = buildBalancedRoles(state.startingTeam);
+      state.revealed = Array(25).fill(false);
+      state.selected.clear();
+      state.spySelected.clear();
+      state.currentTurn = state.startingTeam;
+      state.phase = 'spymaster';
+      state.spyColorsShown = true;
+      state.activeClue = null;
+      state.history = [];
+      state.gameOver = false;
+      state.winner = null;
+      state.winReason = '';
+      closeVictoryModal();
 
       if (state.mode === 'online') {
-        await syncRoomPatch({
-          words: words,
-          roles: roles,
-          revealed: Array(25).fill(false),
-          selectedIndices: [],
-          currentTurn: state.startingTeam,
-          phase: 'spymaster',
-          activeClue: null,
-          history: [],
-          gameOver: false,
-          winner: null,
-          winReason: ''
-        });
+        const snap = serializeRoomState();
+        const toast = { message: 'تم بدء جولة جديدة بـ 25 كلمة عشوائية 🔄', type: 'success' };
+        applyRoomStateAndRender(snap, toast);
+        broadcastStateToClients(toast);
       } else {
-        state.words = words;
-        state.roles = roles;
-        resetLocalRound();
+        renderAll();
+        showToast('تم بدء جولة جديدة بـ 25 كلمة عشوائية 🔄', 'success');
       }
-      showToast('تم بدء جولة جديدة بـ 25 كلمة عشوائية 🔄', 'success');
     }
 
     /* =========================================================================
@@ -1667,7 +1910,7 @@
       }).join('');
     }
 
-    async function sendClueToTeam() {
+    function sendClueToTeam() {
       if (!canControlSpymasterPhase()) return;
 
       const input = document.getElementById('clueWordInput');
@@ -1681,40 +1924,29 @@
         return;
       }
 
-      const isUnlimited = (countLabel === '∞' || countLabel === '0');
-      const remainingGuesses = isUnlimited ? -1 : (parseInt(countLabel, 10) + 1);
-
-      const logEntry = { team: state.currentTurn, word, countLabel, revealedWords: [] };
-      const newHistory = [logEntry, ...state.history];
-      const newActiveClue = { team: state.currentTurn, word, countLabel, remainingGuesses };
-
       state.spySelected.clear();
       input.value = '';
       playSound('select');
 
       if (state.mode === 'online') {
-        await syncRoomPatch({
-          phase: 'guessing',
-          activeClue: newActiveClue,
-          history: newHistory,
-          selectedIndices: []
-        });
+        sendActionToHost({ type: 'SEND_CLUE', word, countLabel });
       } else {
-        state.history = newHistory;
-        state.activeClue = newActiveClue;
+        const isUnlimited = (countLabel === '∞' || countLabel === '0');
+        const remainingGuesses = isUnlimited ? -1 : (parseInt(countLabel, 10) + 1);
+        state.history.unshift({ team: state.currentTurn, word, countLabel, revealedWords: [] });
+        state.activeClue = { team: state.currentTurn, word, countLabel, remainingGuesses };
         state.phase = 'guessing';
         state.selected.clear();
         renderAll();
+        const teamName = state.currentTurn === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
+        showToast('تم إرسال التلميح! دور التخمين الآن لـ ' + teamName, 'success');
       }
-
-      const teamName = state.currentTurn === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
-      showToast('تم إرسال التلميح! دور التخمين الآن لـ ' + teamName, 'success');
     }
 
     /* =========================================================================
        المرحلة 2: التحديد الفردي والتأكيد الفردي لكل بطاقة
     ========================================================================= */
-    async function onCardClick(idx) {
+    function onCardClick(idx) {
       if (state.gameOver || state.revealed[idx]) return;
 
       if (state.phase === 'spymaster') {
@@ -1727,167 +1959,60 @@
         return;
       }
 
-      const nextSelected = new Set(state.selected);
-      if (nextSelected.has(idx)) nextSelected.delete(idx);
-      else nextSelected.add(idx);
       playSound('select');
-
       if (state.mode === 'online') {
-        await syncRoomPatch({ selectedIndices: Array.from(nextSelected) });
+        sendActionToHost({ type: 'TOGGLE_SELECT', idx });
       } else {
-        state.selected = nextSelected;
+        if (state.selected.has(idx)) state.selected.delete(idx);
+        else state.selected.add(idx);
         renderBoard();
         renderBottomBar();
       }
     }
 
-    async function confirmSingleCard(event, idx) {
+    function confirmSingleCard(event, idx) {
       event.stopPropagation();
       if (!canControlGuessingPhase() || state.revealed[idx]) return;
 
-      const newRevealed = state.revealed.slice();
-      newRevealed[idx] = true;
-
-      const nextSelected = new Set(state.selected);
-      nextSelected.delete(idx);
-
-      const role = state.roles[idx];
-      const word = state.words[idx];
-
-      const newHistory = state.history.map((item, i) =>
-        i === 0 ? { ...item, revealedWords: [...(item.revealedWords || []), { word, role }] } : item
-      );
-
-      const countRem = (team) => {
-        let c = 0;
-        for (let i = 0; i < 25; i++) if (state.roles[i] === team && !newRevealed[i]) c++;
-        return c;
-      };
-
-      const nextTurnTeam = state.currentTurn === 'green' ? 'pink' : 'green';
-      let patch = {
-        revealed: newRevealed,
-        history: newHistory,
-        selectedIndices: Array.from(nextSelected)
-      };
-
-      if (role === 'assassin') {
-        playSound('assassin');
-        patch.selectedIndices = [];
-        patch.gameOver = true;
-        patch.winner = nextTurnTeam;
-        patch.winReason = `تم كشف بطاقة القاتل (${word} ☠️) — خسارة فورية!`;
-        await commitCardOutcome(patch, idx);
-        return;
-      }
-
-      if (countRem('green') === 0) {
-        playSound('win');
-        patch.selectedIndices = [];
-        patch.gameOver = true;
-        patch.winner = 'green';
-        patch.winReason = 'أكمل الفريق الأخضر جميع بطاقاته بنجاح! 💚';
-        await commitCardOutcome(patch, idx);
-        return;
-      }
-      if (countRem('pink') === 0) {
-        playSound('win');
-        patch.selectedIndices = [];
-        patch.gameOver = true;
-        patch.winner = 'pink';
-        patch.winReason = 'أكمل الفريق الوردي جميع بطاقاته بنجاح! 🌸';
-        await commitCardOutcome(patch, idx);
-        return;
-      }
-
-      if (role === state.currentTurn) {
-        playSound('correct');
-        let nextClue = state.activeClue ? { ...state.activeClue } : null;
-        if (nextClue && nextClue.remainingGuesses > 0) {
-          nextClue.remainingGuesses--;
-          if (nextClue.remainingGuesses <= 0) {
-            patch.currentTurn = nextTurnTeam;
-            patch.phase = 'spymaster';
-            patch.activeClue = null;
-            patch.selectedIndices = [];
-            showToast(`إجابة صحيحة "${word}"! استنفدت المحاولات وانتهى الدور ✨`, 'success');
-            await commitCardOutcome(patch, idx);
-            return;
-          }
-        }
-        patch.activeClue = nextClue;
-        showToast(`إجابة صحيحة! "${word}" لفريقك ✨`, 'success');
-        await commitCardOutcome(patch, idx);
-        return;
-      }
-
-      playSound('wrong');
-      patch.selectedIndices = [];
-      patch.currentTurn = nextTurnTeam;
-      patch.phase = 'spymaster';
-      patch.activeClue = null;
-
-      if (role === 'neutral') showToast(`بطاقة "${word}" محايدة! انتهى دور الفريق.`, 'error');
-      else {
-        const oppName = role === 'green' ? 'الفريق الأخضر' : 'الفريق الوردي';
-        showToast(`بطاقة "${word}" تتبع ${oppName}! انتهى دور الفريق.`, 'error');
-      }
-      await commitCardOutcome(patch, idx);
-    }
-
-    async function commitCardOutcome(patch, revealedIdx) {
       if (state.mode === 'online') {
-        await syncRoomPatch(patch);
+        sendActionToHost({ type: 'CONFIRM_CARD', idx });
       } else {
-        state.revealed = patch.revealed;
-        state.history = patch.history;
-        state.selected = new Set(patch.selectedIndices);
-        if (patch.currentTurn) state.currentTurn = patch.currentTurn;
-        if (patch.phase) state.phase = patch.phase;
-        if ('activeClue' in patch) state.activeClue = patch.activeClue;
-        if (patch.gameOver) {
-          state.gameOver = true;
-          state.winner = patch.winner;
-          state.winReason = patch.winReason;
-        }
+        const toast = executeCardReveal(idx);
         renderAll();
-        const cardEl = document.getElementById('card-' + revealedIdx);
+        const cardEl = document.getElementById('card-' + idx);
         if (cardEl) cardEl.classList.add('animate-flip');
+        if (toast) showToast(toast.message, toast.type);
         if (state.gameOver) showVictoryModal(state.winner, state.winReason);
       }
     }
 
-    async function clearAllSelections() {
+    function clearAllSelections() {
       if (!canControlGuessingPhase()) return;
       playSound('select');
-      if (state.mode === 'online') await syncRoomPatch({ selectedIndices: [] });
-      else {
+      if (state.mode === 'online') {
+        sendActionToHost({ type: 'CLEAR_SELECTIONS' });
+      } else {
         state.selected.clear();
         renderBoard();
         renderBottomBar();
       }
     }
 
-    async function passTurnToOtherSpymaster() {
+    function passTurnToOtherSpymaster() {
       if (!canControlGuessingPhase()) return;
-      const nextTurnTeam = state.currentTurn === 'green' ? 'pink' : 'green';
       if (state.mode === 'online') {
-        await syncRoomPatch({
-          currentTurn: nextTurnTeam,
-          phase: 'spymaster',
-          activeClue: null,
-          selectedIndices: []
-        });
+        sendActionToHost({ type: 'END_TURN' });
       } else {
+        const nextTurnTeam = state.currentTurn === 'green' ? 'pink' : 'green';
         state.currentTurn = nextTurnTeam;
         state.phase = 'spymaster';
         state.spyColorsShown = true;
         state.activeClue = null;
         state.selected.clear();
         renderAll();
+        const nextTeamName = nextTurnTeam === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
+        showToast('انتقل الدور إلى سباي ماستر ' + nextTeamName);
       }
-      const nextTeamName = nextTurnTeam === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
-      showToast('انتقل الدور إلى سباي ماستر ' + nextTeamName);
     }
 
     /* =========================================================================
@@ -2189,7 +2314,7 @@
         if (rk === 'none' && g.list.length === 0) return '';
         const items = g.list.length
           ? g.list.map(p => {
-              const isMe = currentUser && p.uid === currentUser.uid;
+              const isMe = myPeerId && p.uid === myPeerId;
               const isHost = p.uid === state.hostUid;
               const adminBtns = admin ? `
                 <div class="flex flex-wrap gap-1 mt-1.5">
@@ -2301,7 +2426,7 @@
         btn.innerHTML = '<span>🙈 إخفاء خريطة الألوان السرية</span>';
       } else {
         container.classList.add('hidden');
-        btn.innerHTML = '<span>👁️ إظهار خريطة الألوان السرية — تحذير: قد تحرق اللعبة إن كنت لاعباً</span>';
+        btn.innerHTML = '<span>👁️ إظهار خريطة الألوان السرية ⚠️ (تحذير: قد تحرق اللعبة إن كنت لاعباً)</span>';
       }
     }
 
@@ -2398,7 +2523,7 @@
       document.getElementById('cntAssassin').textContent = counts.assassin;
     }
 
-    async function adminSaveAndStart() {
+    function adminSaveAndStart() {
       const words = parseAdminWords();
       if (words.length < 25) {
         showToast(`يرجى إدخال 25 كلمة كاملة (الحالي: ${words.length} / 25).`, 'error');
@@ -2409,34 +2534,31 @@
         return;
       }
 
-      const finalWords = words.slice(0, 25);
-      const finalRoles = state.draftRoles.slice(0, 25);
-      const startTeam = state.draftStartingTeam;
+      state.words = words.slice(0, 25);
+      state.roles = state.draftRoles.slice(0, 25);
+      state.startingTeam = state.draftStartingTeam;
+      state.currentTurn = state.startingTeam;
+      state.revealed = Array(25).fill(false);
+      state.selected.clear();
+      state.spySelected.clear();
+      state.phase = 'spymaster';
+      state.activeClue = null;
+      state.history = [];
+      state.gameOver = false;
+      state.winner = null;
+      state.winReason = '';
 
       closeAdminModal();
 
       if (state.mode === 'online') {
-        await syncRoomPatch({
-          words: finalWords,
-          roles: finalRoles,
-          startingTeam: startTeam,
-          currentTurn: startTeam,
-          revealed: Array(25).fill(false),
-          selectedIndices: [],
-          phase: 'spymaster',
-          activeClue: null,
-          history: [],
-          gameOver: false,
-          winner: null,
-          winReason: ''
-        });
+        const snap = serializeRoomState();
+        const toast = { message: 'تم حفظ الإعدادات والكلمات بنجاح 🚀', type: 'success' };
+        applyRoomStateAndRender(snap, toast);
+        broadcastStateToClients(toast);
       } else {
-        state.words = finalWords;
-        state.roles = finalRoles;
-        state.startingTeam = startTeam;
         resetLocalRound();
+        showToast('تم حفظ الإعدادات والكلمات بنجاح 🚀', 'success');
       }
-      showToast('تم حفظ الإعدادات والكلمات بنجاح 🚀', 'success');
     }
 
     /* الفوز والكونفيتي */
@@ -2458,20 +2580,22 @@
       modal.classList.remove('flex');
     }
 
-    async function revealAllCardsFromVictory() {
+    function revealAllCardsFromVictory() {
       closeVictoryModal();
+      state.revealed = Array(25).fill(true);
+      state.selected.clear();
       if (state.mode === 'online' && isAdmin()) {
-        await syncRoomPatch({ revealed: Array(25).fill(true), selectedIndices: [] });
+        const snap = serializeRoomState();
+        applyRoomStateAndRender(snap);
+        broadcastStateToClients();
       } else {
-        state.revealed = Array(25).fill(true);
-        state.selected.clear();
         renderAll();
       }
     }
 
-    async function playAgainFromVictory() {
+    function playAgainFromVictory() {
       closeVictoryModal();
-      await startNewRandomRound();
+      startNewRandomRound();
     }
 
     function launchConfetti() {
@@ -2513,42 +2637,9 @@
       } catch (e) {}
     }
 
-    Object.assign(window, {
-      createOnlineRoom,
-      joinOnlineRoom,
-      startLocalMode,
-      leaveToLobby,
-      copyRoomCode,
-      copyInviteLink,
-      assignPlayerRole,
-      setMyOnlineRole,
-      adminRandomizeTeams,
-      adminStartGameFromLobby,
-      adminReturnToWaitingLobby,
-      togglePlayersDrawer,
-      toggleHistoryDrawer,
-      toggleSound,
-      startNewRandomRound,
-      toggleSpyColors,
-      removeSpyTargetCard,
-      clearSpySelection,
-      sendClueToTeam,
-      confirmSingleCard,
-      clearAllSelections,
-      passTurnToOtherSpymaster,
-      openAdminModal,
-      closeAdminModal,
-      toggleAdminMiniMap,
-      onAdminTextareaInput,
-      adminFillRandomWords,
-      adminSetStartingTeam,
-      adminRandomizeRoles,
-      adminSaveAndStart,
-      revealAllCardsFromVictory,
-      playAgainFromVictory
+    window.addEventListener('DOMContentLoaded', () => {
+      checkInviteUrlParam();
     });
-
-    initFirebase();
   </script>
 </body>
 </html>
