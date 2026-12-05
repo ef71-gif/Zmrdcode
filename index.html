@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -432,4 +431,2124 @@
                 <p class="text-[11px] text-zgreen-light font-bold">لون الزمرد (#67784d)</p>
               </div>
             </div>
-            <span id="waitingGreenCoun
+            <span id="waitingGreenCount" class="px-2.5 py-1 rounded-xl bg-zgreen/45 text-white text-xs font-black">0 لاعب</span>
+          </div>
+
+          <!-- خانة السباي ماستر الأخضر -->
+          <div class="rounded-2xl p-3.5 bg-zbg/90 border border-zgreen-light/60 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-zgreen-light flex items-center gap-1.5">🕵️ السباي ماستر (يرى الألوان السرية)</span>
+              <button onclick="setMyOnlineRole('green_spy')" class="px-3 py-1 rounded-lg bg-zgreen hover:bg-zgreen-light text-white text-[11px] font-black transition">
+                انضم كسباي ماستر
+              </button>
+            </div>
+            <div id="slot_green_spy" class="space-y-2"></div>
+          </div>
+
+          <!-- خانة لاعبي الفريق الأخضر -->
+          <div class="rounded-2xl p-3.5 bg-zbg/70 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-white/85">👥 اللاعبون (المخمنون)</span>
+              <button onclick="setMyOnlineRole('green_op')" class="px-3 py-1 rounded-lg bg-zgreen/50 hover:bg-zgreen border border-zgreen-light text-white text-[11px] font-bold transition">
+                انضم كلاعب
+              </button>
+            </div>
+            <div id="slot_green_op" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- الفريق الوردي -->
+        <div class="glass-panel rounded-3xl p-5 border-2 border-zpink/70 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-zpink text-zbg flex items-center justify-center text-xl shadow">🌸</div>
+              <div>
+                <h2 class="text-lg font-black text-white">الفريق الوردي</h2>
+                <p class="text-[11px] text-zpink font-bold">لون الورد (#F1B3B4)</p>
+              </div>
+            </div>
+            <span id="waitingPinkCount" class="px-2.5 py-1 rounded-xl bg-zpink/25 text-zpink text-xs font-black">0 لاعب</span>
+          </div>
+
+          <!-- خانة السباي ماستر الوردي -->
+          <div class="rounded-2xl p-3.5 bg-zbg/90 border border-zpink/60 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-zpink flex items-center gap-1.5">🕵️ السباي ماستر (يرى الألوان السرية)</span>
+              <button onclick="setMyOnlineRole('pink_spy')" class="px-3 py-1 rounded-lg bg-zpink hover:bg-zpink-accent text-zbg text-[11px] font-black transition">
+                انضم كسباي ماستر
+              </button>
+            </div>
+            <div id="slot_pink_spy" class="space-y-2"></div>
+          </div>
+
+          <!-- خانة لاعبي الفريق الوردي -->
+          <div class="rounded-2xl p-3.5 bg-zbg/70 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-white/85">👥 اللاعبون (المخمنون)</span>
+              <button onclick="setMyOnlineRole('pink_op')" class="px-3 py-1 rounded-lg bg-zpink/30 hover:bg-zpink/50 border border-zpink text-white text-[11px] font-bold transition">
+                انضم كلاعب
+              </button>
+            </div>
+            <div id="slot_pink_op" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- منطقة بانتظار التوزيع (Unassigned) -->
+      <section class="glass-panel rounded-3xl p-5 border border-white/15 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+            <span>👀 بانتظار التوزيع (لم يختاروا فريقاً بعد)</span>
+            <span id="waitingUnassignedCount" class="px-2 py-0.5 rounded-lg bg-white/10 text-zpink text-xs font-black">0</span>
+          </h3>
+        </div>
+        <div id="slot_none" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       3. شاشة اللعبة الرئيسية (أونلاين أو محلي)
+  ========================================================================= -->
+  <div id="gameScreen" class="hidden pb-24">
+    <!-- الهيدر العلوي -->
+    <header class="sticky top-0 z-30 backdrop-blur-lg bg-[#0f1410]/92 border-b border-zpink/25">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="logo-frame w-11 h-11 rounded-2xl flex items-center justify-center p-1 shrink-0">
+            <svg viewBox="0 0 140 140" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="79" y1="10" x2="124" y2="63" stroke="#F1B3B4" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="79" cy="10" r="4.2" fill="#F1B3B4"/>
+              <circle cx="124" cy="63" r="4.2" fill="#F1B3B4"/>
+              <line x1="16" y1="77" x2="61" y2="130" stroke="#67784d" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="16" cy="77" r="4.2" fill="#F1B3B4"/>
+              <circle cx="61" cy="130" r="4.2" fill="#F1B3B4"/>
+              <polygon points="70,15 92,70 70,125 48,70" stroke="#67784d" stroke-width="2.8" fill="rgba(103,120,77,0.16)"/>
+              <polygon points="70,15 114,70 70,125 26,70" stroke="#F1B3B4" stroke-width="3.6" fill="rgba(241,179,180,0.06)"/>
+              <line x1="70" y1="15" x2="70" y2="125" stroke="#829663" stroke-width="3.2"/>
+              <line x1="26" y1="70" x2="114" y2="70" stroke="#67784d" stroke-width="4.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-black text-white leading-tight">كود زمرد</h1>
+              <button id="roomCodeBadgeBtn" onclick="copyRoomCode()" class="hidden px-2.5 py-0.5 rounded-lg bg-zgreen/55 hover:bg-zgreen border border-zpink/50 text-white text-xs font-black tracking-widest flex items-center gap-1.5 transition" title="اضغط لنسخ كود الغرفة">
+                <span id="headerRoomCode">-----</span>
+                <span class="text-zpink text-[10px]">📋</span>
+              </button>
+              <span id="localModeBadge" class="hidden px-2 py-0.5 rounded-lg bg-white/10 text-zpink text-[10px] font-bold">محلي</span>
+            </div>
+            <p id="myRoleSubtitle" class="text-[11px] text-white/65">الفريق الأخضر vs الفريق الوردي</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button id="btnPlayersDrawer" onclick="togglePlayersDrawer()" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zsurface border border-zpink/45 text-zpink hover:bg-zpink hover:text-zbg transition flex items-center gap-1.5">
+            <span>👥</span>
+            <span class="hidden sm:inline">اللاعبون والأدوار</span>
+            <span id="playersCountBadge" class="px-1.5 rounded-md bg-zgreen/70 text-white text-[11px] font-black">1</span>
+          </button>
+
+          <button id="btnSound" onclick="toggleSound()" class="px-2.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zsurface border border-white/15 text-white hover:border-zpink/55 transition" title="الصوت">
+            🔊
+          </button>
+
+          <button id="btnNewRound" onclick="startNewRandomRound()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zsurface border border-white/15 text-white hover:border-zpink/55 transition flex items-center gap-1">
+            <span>🔄</span>
+            <span class="hidden md:inline">جولة جديدة</span>
+          </button>
+
+          <button onclick="toggleHistoryDrawer()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zsurface border border-white/15 text-white hover:border-zpink/55 transition flex items-center gap-1.5">
+            <span>📜</span>
+            <span id="historyCountBadge" class="px-1.5 rounded-md bg-zgreen/60 text-[11px] text-zpink font-black">0</span>
+          </button>
+
+          <button id="btnAdminPanel" onclick="openAdminModal()" class="btn-emerald px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white flex items-center gap-1">
+            <span>⚙️</span>
+            <span class="hidden sm:inline">لوحة الأدمن</span>
+          </button>
+
+          <button onclick="leaveToLobby()" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-red-950/60 hover:bg-red-900/70 border border-red-500/40 text-red-200 transition" title="الخروج للوبي">
+            🚪
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+      <!-- شريط اختيار الدور السريع إذا دخل اللاعب وسط المباراة بدون دور -->
+      <section id="quickRolePrompt" class="hidden glass-panel rounded-2xl p-3.5 border-2 border-zpink/55 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm font-extrabold text-white">
+          🎭 اختر فريقك ودورك للانضمام إلى اللعب:
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setMyOnlineRole('green_spy')" class="px-3 py-1.5 rounded-xl bg-zgreen hover:bg-zgreen-light text-white text-xs font-black transition">🕵️ سباي ماستر أخضر</button>
+          <button onclick="setMyOnlineRole('green_op')" class="px-3 py-1.5 rounded-xl bg-zgreen/50 hover:bg-zgreen border border-zgreen-light text-white text-xs font-bold transition">💚 لاعب أخضر</button>
+          <button onclick="setMyOnlineRole('pink_spy')" class="px-3 py-1.5 rounded-xl bg-zpink hover:bg-zpink-accent text-zbg text-xs font-black transition">🕵️ سباي ماستر وردي</button>
+          <button onclick="setMyOnlineRole('pink_op')" class="px-3 py-1.5 rounded-xl bg-zpink/30 hover:bg-zpink/50 border border-zpink text-white text-xs font-bold transition">🌸 لاعب وردي</button>
+        </div>
+      </section>
+
+      <!-- لوحة النتائج ومؤشر الدور -->
+      <section class="grid grid-cols-2 lg:grid-cols-12 gap-3 items-stretch">
+        <div id="greenScoreCard" class="col-span-1 lg:col-span-4 glass-panel rounded-2xl p-3 sm:p-3.5 border-2 border-zgreen flex items-center justify-between transition-all">
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-zgreen flex items-center justify-center text-lg sm:text-xl border border-white/25 shadow">💚</div>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-white">الفريق الأخضر</div>
+              <div id="greenTurnBadge" class="text-[11px] font-bold text-zgreen-light hidden">● الدور الحالي</div>
+            </div>
+          </div>
+          <div class="text-left">
+            <div class="text-[10px] sm:text-[11px] text-white/65">المتبقي</div>
+            <div id="greenRemaining" class="text-2xl sm:text-3xl font-black text-white leading-none">9</div>
+          </div>
+        </div>
+
+        <div class="col-span-2 lg:col-span-4 order-last lg:order-none glass-panel rounded-2xl p-3 border border-zpink/35 flex flex-col items-center justify-center text-center gap-1">
+          <span id="phasePill" class="text-[11px] font-black px-3 py-0.5 rounded-full bg-zgreen/45 border border-zpink/45 text-zpink">
+            المرحلة 1: دور السباي ماستر 🕵️
+          </span>
+          <div id="turnStatusBanner" class="text-sm sm:text-base font-black text-white">
+            دور السباي ماستر — الفريق الأخضر
+          </div>
+        </div>
+
+        <div id="pinkScoreCard" class="col-span-1 lg:col-span-4 glass-panel rounded-2xl p-3 sm:p-3.5 border-2 border-zpink/60 flex items-center justify-between transition-all">
+          <div class="flex items-center gap-2.5 sm:gap-3">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-zpink text-zbg flex items-center justify-center text-lg sm:text-xl border border-white/30 shadow">🌸</div>
+            <div>
+              <div class="text-xs sm:text-sm font-black text-white">الفريق الوردي</div>
+              <div id="pinkTurnBadge" class="text-[11px] font-bold text-zpink hidden">● الدور الحالي</div>
+            </div>
+          </div>
+          <div class="text-left">
+            <div class="text-[10px] sm:text-[11px] text-white/65">المتبقي</div>
+            <div id="pinkRemaining" class="text-2xl sm:text-3xl font-black text-zpink leading-none">8</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- بانر الانتظار أثناء تفكير السباي ماستر -->
+      <section id="waitingSpymasterBanner" class="hidden glass-panel rounded-2xl p-4 border border-zpink/35 text-center space-y-1">
+        <div id="waitingSpymasterText" class="text-sm sm:text-base font-black text-white">
+          ⏳ بانتظار سباي ماستر الفريق الأخضر لكتابة التلميح...
+        </div>
+        <p class="text-xs text-white/65">بمجرد إرسال التلميح ستظهر الكلمة والعدد هنا فوراً.</p>
+      </section>
+
+      <!-- المرحلة 1: لوحة السباي ماستر -->
+      <section id="spymasterPanel" class="glass-panel rounded-2xl p-4 sm:p-5 border-2 border-zgreen-light space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-zbg border border-zpink/45 flex items-center justify-center text-xl">🕵️</div>
+            <div>
+              <h2 id="spymasterTitle" class="text-base sm:text-lg font-black text-white">دور السباي ماستر — الفريق الأخضر 💚</h2>
+              <p class="text-xs text-white/75">اضغط على بطاقات فريقك لتحديد الكلمات المستهدفة (يتحدث العدد تلقائياً)، ثم اكتب التلميح وأرسله.</p>
+            </div>
+          </div>
+
+          <button id="btnToggleSpyColors" onclick="toggleSpyColors()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-black bg-zbg border border-zpink/55 text-zpink hover:bg-zpink hover:text-zbg transition flex items-center gap-2">
+            <span id="spyToggleIcon">🙈</span>
+            <span id="spyToggleText">إخفاء الألوان مؤقتاً</span>
+          </button>
+        </div>
+
+        <div id="spyLegend" class="rounded-xl px-3.5 py-2 bg-black/40 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-zpink font-bold">🛡️ الألوان السرية مكشوفة للسباي ماستر فقط</span>
+          <div class="flex flex-wrap items-center gap-3 text-white">
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-zgreen inline-block"></i> أخضر</span>
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-zpink inline-block"></i> وردي</span>
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-zneutral inline-block"></i> محايد</span>
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded-sm bg-zassassin border border-zassassin-border inline-block"></i> القاتل ☠️</span>
+          </div>
+        </div>
+
+        <!-- شريط الكلمات المحددة للسباي ماستر -->
+        <div class="rounded-xl p-3 bg-zbg/80 border border-yellow-300/30 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-yellow-300 flex items-center gap-1.5">
+              <span>🎯 الكلمات المحددة للتلميح (لا يراها اللاعبون):</span>
+              <span id="spySelectedCount" class="px-2 py-0.5 rounded-md bg-yellow-400/20 text-yellow-200 font-black">0</span>
+            </div>
+            <button id="btnClearSpySelection" type="button" onclick="clearSpySelection()" class="hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
+              مسح التحديد ✕
+            </button>
+          </div>
+          <div id="spySelectedChips" class="flex flex-wrap gap-1.5 min-h-[26px] items-center">
+            <span class="text-xs text-white/45">اضغط على بطاقات فريقك في اللوحة أدناه لتحديدها هنا...</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-5">
+            <label for="clueWordInput" class="block text-xs font-bold text-white/80 mb-1.5">كلمة التلميح:</label>
+            <input id="clueWordInput" type="text" placeholder="اكتب كلمة التلميح هنا..." class="w-full px-4 py-2.5 rounded-xl bg-zbg border border-white/20 text-white text-sm font-bold placeholder:text-white/40 focus:outline-none focus:border-zpink" />
+          </div>
+
+          <div class="sm:col-span-3">
+            <label for="clueCountSelect" class="block text-xs font-bold text-white/80 mb-1.5">عدد البطاقات:</label>
+            <select id="clueCountSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-zbg border border-white/20 text-white text-sm font-bold focus:outline-none focus:border-zpink">
+              <option value="0">0 (غير محدود)</option>
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="∞">∞ (غير محدود)</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-4">
+            <button onclick="sendClueToTeam()" class="btn-rose w-full py-2.5 px-4 rounded-xl text-sm font-black shadow-lg flex items-center justify-center gap-2">
+              <span>إرسال التلميح للفريق</span>
+              <span>🚀</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- المرحلة 2: بانر تخمين الفريق -->
+      <section id="guessingPanel" class="hidden glass-panel rounded-2xl p-4 border-2 border-zpink/55 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span id="guessingTeamBadge" class="px-3 py-1 rounded-xl text-xs font-black bg-zgreen text-white">
+              دور التخمين — الفريق الأخضر 💚
+            </span>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-white/75 font-bold">التلميح:</span>
+              <span id="activeClueWord" class="text-lg sm:text-xl font-black text-white px-3.5 py-0.5 rounded-xl bg-zbg border border-zpink/50"></span>
+            </div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-zpink">
+              <span>العدد: <strong id="activeClueCount" class="text-white text-base"></strong></span>
+              <span class="text-white/30">|</span>
+              <span>المحاولات المتبقية: <strong id="remainingGuessesBadge" class="text-white text-base"></strong></span>
+            </div>
+          </div>
+
+          <button id="btnOnlineSpyPeek" onclick="toggleSpyColors()" class="hidden px-3 py-1.5 rounded-xl text-xs font-black bg-zbg border border-zpink/50 text-zpink hover:bg-zpink hover:text-zbg transition">
+            🙈 إخفاء ألواني السرية
+          </button>
+        </div>
+        <p class="text-xs text-white/80">
+          💡 اضغط على أي بطاقة لتحديدها للنقاش، ثم اضغط على زر <span class="text-zpink font-black">"تأكيد ✓"</span> داخل البطاقة التي تريد كشفها فقط.
+        </p>
+      </section>
+
+      <!-- شبكة البطاقات 5×5 -->
+      <section id="boardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3.5"></section>
+    </main>
+
+    <!-- الشريط السفلي أثناء دور التخمين -->
+    <div id="guessingBottomBar" class="fixed bottom-0 inset-x-0 z-30 hidden bg-[#0f1410]/95 backdrop-blur-lg border-t border-zpink/40 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.65)]">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-white">
+          <span class="w-2.5 h-2.5 rounded-full bg-zpink animate-pulse"></span>
+          <span>البطاقات المحددة للنقاش:</span>
+          <span id="selectedCountBadge" class="px-2.5 py-0.5 rounded-lg bg-zgreen/60 border border-zpink/45 text-zpink font-black">0</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+          <button id="btnClearSelections" onclick="clearAllSelections()" disabled class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold transition">
+            مسح التحديد ✕
+          </button>
+          <button onclick="passTurnToOtherSpymaster()" class="flex-1 sm:flex-none btn-rose px-5 py-2 rounded-xl text-xs sm:text-sm font-black shadow-md">
+            إنهاء الدور ⏭️
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== درج اللاعبين والأدوار (أثناء اللعب) ==================== -->
+  <div id="playersDrawer" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm justify-end">
+    <div class="w-full max-w-md h-full bg-zsurface border-r border-zpink/35 p-5 flex flex-col shadow-2xl space-y-4 overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-black text-white">👥 اللاعبون والأدوار</h3>
+        <button onclick="togglePlayersDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+
+      <!-- كود الغرفة والنسخ -->
+      <div class="rounded-2xl p-3.5 bg-zbg border border-zpink/35 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] text-white/65 font-bold">كود الغرفة:</div>
+            <div id="drawerRoomCode" class="text-2xl font-black text-zpink tracking-widest">-----</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold">كود 📋</button>
+            <button onclick="copyInviteLink()" class="btn-rose px-3 py-2 rounded-xl text-xs font-black">رابط 🔗</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- زر العودة لغرفة الانتظار للأدمن -->
+      <button id="btnReturnToWaitingLobby" onclick="adminReturnToWaitingLobby()" class="hidden w-full py-2.5 rounded-xl bg-zgreen/45 hover:bg-zgreen border border-zpink/40 text-white text-xs font-black transition">
+        🏠 العودة لغرفة الانتظار لإعادة التوزيع
+      </button>
+
+      <!-- اختيار دورك الشخصي -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-white/80">تغيير دورك:</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="roleBtn_green_spy" onclick="setMyOnlineRole('green_spy')" class="p-2 rounded-xl bg-zbg border border-zgreen text-white text-xs font-black hover:bg-zgreen/50 transition">🕵️ سباي أخضر</button>
+          <button id="roleBtn_green_op" onclick="setMyOnlineRole('green_op')" class="p-2 rounded-xl bg-zbg border border-zgreen/50 text-white text-xs font-bold hover:bg-zgreen/40 transition">💚 لاعب أخضر</button>
+          <button id="roleBtn_pink_spy" onclick="setMyOnlineRole('pink_spy')" class="p-2 rounded-xl bg-zbg border border-zpink text-zpink text-xs font-black hover:bg-zpink/25 transition">🕵️ سباي وردي</button>
+          <button id="roleBtn_pink_op" onclick="setMyOnlineRole('pink_op')" class="p-2 rounded-xl bg-zbg border border-zpink/50 text-white text-xs font-bold hover:bg-zpink/20 transition">🌸 لاعب وردي</button>
+        </div>
+      </div>
+
+      <!-- قائمة اللاعبين مع تحكم الأدمن -->
+      <div id="playersListContainer" class="flex-1 space-y-3 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== درج سجل اللعب ==================== -->
+  <div id="historyDrawer" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm justify-end">
+    <div class="w-full max-w-md h-full bg-zsurface border-r border-zpink/35 p-5 flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+        <h3 class="text-lg font-black text-white">📜 سجل التلميحات والكشوفات</h3>
+        <button onclick="toggleHistoryDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold">✕</button>
+      </div>
+      <div id="historyList" class="flex-1 overflow-y-auto space-y-3">
+        <p class="text-sm text-white/55 text-center mt-8">لا توجد تلميحات مسجلة بعد.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة لوحة الأدمن ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-4xl glass-panel rounded-3xl p-5 sm:p-7 border-2 border-zpink/45 my-4 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div class="flex items-center gap-3.5">
+          <div class="logo-frame w-14 h-14 rounded-2xl flex items-center justify-center p-1 shrink-0">
+            <svg viewBox="0 0 140 140" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="79" y1="10" x2="124" y2="63" stroke="#F1B3B4" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="79" cy="10" r="4" fill="#F1B3B4"/>
+              <circle cx="124" cy="63" r="4" fill="#F1B3B4"/>
+              <line x1="16" y1="77" x2="61" y2="130" stroke="#67784d" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="16" cy="77" r="4" fill="#F1B3B4"/>
+              <circle cx="61" cy="130" r="4" fill="#F1B3B4"/>
+              <polygon points="70,15 92,70 70,125 48,70" stroke="#67784d" stroke-width="2.8"/>
+              <polygon points="70,15 114,70 70,125 26,70" stroke="#F1B3B4" stroke-width="3.6"/>
+              <line x1="70" y1="15" x2="70" y2="125" stroke="#829663" stroke-width="3.2"/>
+              <line x1="26" y1="70" x2="114" y2="70" stroke="#67784d" stroke-width="4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">لوحة الأدمن — كود زمرد</h2>
+            <p class="text-xs sm:text-sm text-white/70">خصّص الكلمات الـ 25، اختر الفريق البادئ، ووزّع الألوان السرية.</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition">
+          إغلاق ✕
+        </button>
+      </div>
+
+      <div class="rounded-2xl p-4 sm:p-5 bg-zbg/85 border border-white/10 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="adminWordsTextarea" class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+            <span>📝 كلمات اللوحة (25 كلمة — سطر جديد أو فاصلة):</span>
+            <span id="adminWordCounter" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-zgreen text-white">25 / 25</span>
+          </label>
+          <button type="button" onclick="adminFillRandomWords()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-zgreen/60 hover:bg-zgreen border border-zpink/35 text-white transition">
+            تعبئة عشوائية 🎲
+          </button>
+        </div>
+
+        <textarea id="adminWordsTextarea" rows="5" oninput="onAdminTextareaInput()" placeholder="اكتب أو الصق 25 كلمة عربية هنا..." class="w-full p-3.5 rounded-xl bg-zsurface border border-white/20 text-white text-sm leading-relaxed focus:outline-none focus:border-zpink"></textarea>
+      </div>
+
+      <div class="rounded-2xl p-4 bg-zbg/85 border border-white/10 space-y-3">
+        <div class="text-sm font-extrabold text-zpink">الفريق البادئ (يحصل على 9 بطاقات والآخر 8):</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" id="btnStartGreen" onclick="adminSetStartingTeam('green')" class="p-3 rounded-xl border-2 border-zgreen-light bg-zgreen/45 text-white font-extrabold text-sm transition">
+            💚 الفريق الأخضر
+          </button>
+          <button type="button" id="btnStartPink" onclick="adminSetStartingTeam('pink')" class="p-3 rounded-xl border-2 border-white/15 bg-zsurface text-white/75 font-bold text-sm transition">
+            🌸 الفريق الوردي
+          </button>
+          <button type="button" id="btnStartRandom" onclick="adminSetStartingTeam('random')" class="p-3 rounded-xl border-2 border-white/15 bg-zsurface text-white/75 font-bold text-sm transition">
+            🎲 عشوائي
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl p-4 sm:p-5 bg-zbg/85 border border-white/10 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">🎨 خريطة الألوان السرية (5×5)</h3>
+            <p class="text-xs text-white/65">مخفية تلقائياً لحمايتك من حرق اللعبة إذا كنت تلعب كلاعب عادي.</p>
+          </div>
+          <button type="button" onclick="adminRandomizeRoles()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-zgreen/60 hover:bg-zgreen border border-zpink/35 text-white transition">
+            توزيع عشوائي للألوان 🔀
+          </button>
+        </div>
+
+        <button type="button" id="btnToggleAdminMiniMap" onclick="toggleAdminMiniMap()" class="w-full py-2.5 px-4 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-400/45 text-red-200 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2">
+          <span>👁️ إظهار خريطة الألوان السرية — تحذير: قد تحرق اللعبة إن كنت لاعباً</span>
+        </button>
+
+        <div id="adminMiniMapContainer" class="hidden space-y-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="px-3 py-1 rounded-lg bg-zgreen text-white">أخضر: <strong id="cntGreen">9</strong></span>
+            <span class="px-3 py-1 rounded-lg bg-zpink text-zbg">وردي: <strong id="cntPink">8</strong></span>
+            <span class="px-3 py-1 rounded-lg bg-zneutral text-white">محايد: <strong id="cntNeutral">7</strong></span>
+            <span class="px-3 py-1 rounded-lg bg-zassassin border border-zassassin-border text-red-400">قاتل: <strong id="cntAssassin">1</strong></span>
+          </div>
+
+          <div id="adminMiniMap" class="grid grid-cols-5 gap-2 max-w-xl mx-auto"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button id="btnAdminApply" type="button" onclick="adminSaveAndStart()" class="btn-rose w-full sm:w-auto px-8 py-3.5 rounded-2xl text-base font-black shadow-xl">
+          حفظ وتطبيق 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة الفوز ==================== -->
+  <div id="victoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-7 border-2 border-zpink text-center space-y-4">
+      <div id="victoryEmoji" class="text-5xl">🏆</div>
+      <h2 id="victoryTitle" class="text-2xl sm:text-3xl font-black text-white"></h2>
+      <p id="victoryReason" class="text-sm text-zpink font-bold"></p>
+      <div class="flex flex-col sm:flex-row gap-3 pt-3">
+        <button onclick="revealAllCardsFromVictory()" class="flex-1 py-3 rounded-xl bg-zgreen hover:bg-zgreen-light border border-zpink/40 text-white font-bold text-sm transition">
+          كشف اللوحة 👁️
+        </button>
+        <button id="btnPlayAgainVictory" onclick="playAgainFromVictory()" class="flex-1 btn-rose py-3 rounded-xl font-black text-sm">
+          العب مجدداً 🔄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       منطق اللعبة + مزامنة Firebase Firestore للغرف الأونلاين
+  ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let firebaseConfig = null;
+    try {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      }
+    } catch (e) {
+      firebaseConfig = null;
+    }
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let roomUnsubscribe = null;
+
+    /* بنك الكلمات العربية (120+ كلمة) */
+    const ARABIC_WORD_BANK = [
+      "زمرد", "بحر", "قمر", "صحراء", "مفتاح", "ساعة", "جسر", "نخلة", "عطر", "تاج",
+      "سفينة", "بركان", "ثلج", "فانوس", "خريطة", "سيف", "مرآة", "قطار", "طائرة", "غابة",
+      "ذهب", "لؤلؤ", "شطرنج", "موسيقى", "قهوة", "شاي", "كتاب", "قلم", "نجمة", "سحابة",
+      "برق", "مطر", "جبل", "نهر", "شلال", "كهف", "جزيرة", "ميناء", "منارة", "بوصلة",
+      "قلعة", "برج", "هرم", "متحف", "مسرح", "سينما", "كاميرا", "راديو", "هاتف", "روبوت",
+      "صاروخ", "كوكب", "مجرة", "شمس", "فراشة", "صقر", "أسد", "ذئب", "حصان", "جمل",
+      "دلفين", "حوت", "أخطبوط", "تمساح", "بومة", "طاووس", "وردة", "ياسمين", "زيتون", "رمان",
+      "تفاح", "عسل", "خبز", "ملح", "سكر", "فلفل", "نار", "رماد", "دخان", "ظل",
+      "ضوء", "قناع", "وشاح", "خاتم", "قلادة", "صندوق", "كنز", "لغز", "خيمة", "واحة",
+      "مظلة", "مطرقة", "مقص", "إبرة", "خيط", "سجادة", "وسادة", "نافذة", "باب", "سلم",
+      "حبل", "قارب", "مجداف", "شاطئ", "مرجان", "صدفة", "رمال", "رياح", "عاصفة", "قوس",
+      "سهم", "درع", "خوذة", "علم", "طبل", "عود", "ناي", "ريشة", "لوحة", "تمثال"
+    ];
+
+    const ROLE_CYCLE = ['green', 'pink', 'neutral', 'assassin'];
+
+    const state = {
+      mode: 'welcome',           // 'welcome' | 'online' | 'local'
+      roomStatus: 'waiting',     // 'waiting' | 'playing'
+      roomCode: null,
+      hostUid: null,
+      myName: '',
+      players: {},               // { uid: { name, role: 'none'|'green_spy'|'green_op'|'pink_spy'|'pink_op' } }
+
+      words: [],
+      roles: [],
+      revealed: [],
+      spySelected: new Set(),    // محلي للسباي ماستر فقط
+      selected: new Set(),       // البطاقات المحددة للنقاش (متزامنة)
+      startingTeam: 'green',
+      currentTurn: 'green',
+      phase: 'spymaster',
+      spyColorsShown: true,
+      activeClue: null,
+      history: [],
+      gameOver: false,
+      winner: null,
+      winReason: '',
+
+      draftStartingOption: 'green',
+      draftStartingTeam: 'green',
+      draftRoles: [],
+      adminMapVisible: false
+    };
+
+    /* قراءة كود الغرفة من رابط الدعوة (?room=CODE) */
+    function checkInviteUrlParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = (params.get('room') || '').trim().toUpperCase();
+        if (roomParam.length >= 4) {
+          document.getElementById('joinCodeInput').value = roomParam;
+          document.getElementById('inviteBannerCode').textContent = roomParam;
+          document.getElementById('inviteBanner').classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    async function initFirebase() {
+      checkInviteUrlParam();
+      const badge = document.getElementById('lobbyConnBadge');
+      if (!firebaseConfig) {
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-zpink"></span><span>وضع اللعب المحلي جاهز (السيرفر غير مهيأ)</span>';
+        return;
+      }
+
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-green-400"></span><span class="text-green-300">متصل بالسيرفر الأونلاين 🟢</span>';
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-400"></span><span class="text-red-300">تعذر الاتصال بالسيرفر — يمكنك اللعب محلياً</span>';
+      }
+    }
+
+    function getRoomRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    }
+
+    /* المؤثرات الصوتية */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'select') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(560, now);
+          osc.frequency.exponentialRampToValueAtTime(720, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'correct') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.09);
+          osc.frequency.setValueAtTime(784, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'assassin') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.5);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.56);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          [523, 659, 784, 1046].forEach((f, i) => osc.frequency.setValueAtTime(f, now + i * 0.1));
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+          osc.start(now); osc.stop(now + 0.64);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'تم تشغيل الصوت 🔊' : 'تم كتم الصوت 🔇');
+    }
+
+    /* أدوات مساعدة */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildBalancedRoles(startTeam) {
+      const otherTeam = startTeam === 'green' ? 'pink' : 'green';
+      const list = [];
+      for (let i = 0; i < 9; i++) list.push(startTeam);
+      for (let i = 0; i < 8; i++) list.push(otherTeam);
+      for (let i = 0; i < 7; i++) list.push('neutral');
+      list.push('assassin');
+      return shuffleArray(list);
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return code;
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      let cls = 'border-zpink/55 bg-zsurface/95 text-white';
+      if (type === 'error') cls = 'border-red-400 bg-[#2c1212]/95 text-white';
+      else if (type === 'success') cls = 'border-zpink bg-zgreen/95 text-white';
+
+      el.className = `toast-anim pointer-events-auto px-4 py-2.5 rounded-2xl border ${cls} shadow-2xl text-xs sm:text-sm font-bold text-center backdrop-blur-md`;
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast(text, 'success');
+      }
+    }
+
+    function copyRoomCode() {
+      if (!state.roomCode) return;
+      copyTextFallback(state.roomCode, `تم نسخ كود الغرفة: ${state.roomCode} 📋`);
+    }
+
+    function copyInviteLink() {
+      if (!state.roomCode) return;
+      const base = window.location.href.split('?')[0];
+      const inviteUrl = `${base}?room=${state.roomCode}`;
+      copyTextFallback(inviteUrl, 'تم نسخ رابط الدعوة المباشر 🔗 أرسله لأصدقائك!');
+    }
+
+    /* الصلاحيات */
+    function isAdmin() {
+      if (state.mode === 'local') return true;
+      return currentUser && state.hostUid === currentUser.uid;
+    }
+
+    function getMyRole() {
+      if (state.mode === 'local') return 'local';
+      if (!currentUser || !state.players[currentUser.uid]) return 'none';
+      return state.players[currentUser.uid].role || 'none';
+    }
+
+    function isMyRoleSpymaster() {
+      if (state.mode === 'local') return state.phase === 'spymaster';
+      const r = getMyRole();
+      return r === 'green_spy' || r === 'pink_spy';
+    }
+
+    function canControlSpymasterPhase() {
+      if (state.gameOver || state.phase !== 'spymaster') return false;
+      if (state.mode === 'local') return true;
+      const needed = state.currentTurn === 'green' ? 'green_spy' : 'pink_spy';
+      return getMyRole() === needed;
+    }
+
+    function canControlGuessingPhase() {
+      if (state.gameOver || state.phase !== 'guessing') return false;
+      if (state.mode === 'local') return true;
+      const needed = state.currentTurn === 'green' ? 'green_op' : 'pink_op';
+      return getMyRole() === needed;
+    }
+
+    /* =========================================================================
+       إنشاء غرفة / الانضمام / اللعب المحلي
+    ========================================================================= */
+    function getPlayerNameOrDefault() {
+      const val = document.getElementById('playerNameInput').value.trim();
+      return val || ('لاعب ' + Math.floor(100 + Math.random() * 900));
+    }
+
+    async function createOnlineRoom() {
+      if (!currentUser || !db) {
+        showToast('السيرفر غير متصل بعد، جرب بعد لحظات أو العب محلياً.', 'error');
+        return;
+      }
+
+      const name = getPlayerNameOrDefault();
+      state.myName = name;
+      const code = generateRoomCode();
+      const words = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
+      const roles = buildBalancedRoles('green');
+
+      const roomData = {
+        code: code,
+        status: 'waiting', // تبدأ بغرفة الانتظار لتوزيع السباي ماستر واللاعبين
+        hostUid: currentUser.uid,
+        players: {
+          [currentUser.uid]: { name: name, role: 'none' }
+        },
+        words: words,
+        roles: roles,
+        revealed: Array(25).fill(false),
+        selectedIndices: [],
+        startingTeam: 'green',
+        currentTurn: 'green',
+        phase: 'spymaster',
+        activeClue: null,
+        history: [],
+        gameOver: false,
+        winner: null,
+        winReason: '',
+        updatedAt: Date.now()
+      };
+
+      try {
+        await setDoc(getRoomRef(code), roomData);
+        enterOnlineRoom(code);
+        showToast(`تم إنشاء الغرفة ${code} بنجاح! وزّع اللاعبين وابدأ 🚀`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء إنشاء الغرفة، حاول مجدداً.', 'error');
+      }
+    }
+
+    async function joinOnlineRoom() {
+      if (!currentUser || !db) {
+        showToast('السيرفر غير متصل بعد، جرب بعد لحظات.', 'error');
+        return;
+      }
+
+      const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast('يرجى إدخال كود الغرفة بشكل صحيح.', 'error');
+        return;
+      }
+
+      const name = getPlayerNameOrDefault();
+      state.myName = name;
+
+      try {
+        const snap = await getDoc(getRoomRef(code));
+        if (!snap.exists()) {
+          showToast('لم يتم العثور على غرفة بهذا الكود!', 'error');
+          return;
+        }
+
+        const data = snap.data();
+        const existingRole = (data.players && data.players[currentUser.uid] && data.players[currentUser.uid].role)
+          ? data.players[currentUser.uid].role
+          : 'none';
+
+        await updateDoc(getRoomRef(code), {
+          [`players.${currentUser.uid}`]: { name: name, role: existingRole }
+        });
+
+        enterOnlineRoom(code);
+        showToast(`تم الانضمام إلى الغرفة ${code} بنجاح! 🎉`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر الانضمام للغرفة، تأكد من الكود.', 'error');
+      }
+    }
+
+    function enterOnlineRoom(code) {
+      if (roomUnsubscribe) roomUnsubscribe();
+      state.mode = 'online';
+      state.roomCode = code;
+      state.spySelected.clear();
+      state.spyColorsShown = true;
+
+      document.getElementById('welcomeScreen').classList.add('hidden');
+
+      roomUnsubscribe = onSnapshot(
+        getRoomRef(code),
+        (snap) => {
+          if (!snap.exists()) {
+            showToast('تم إغلاق الغرفة.', 'error');
+            leaveToLobby();
+            return;
+          }
+          applyRemoteRoomData(snap.data());
+        },
+        (err) => {
+          console.error('Room snapshot error:', err);
+          showToast('انقطع الاتصال بالغرفة مؤقتاً...', 'error');
+        }
+      );
+    }
+
+    function applyRemoteRoomData(data) {
+      const wasGameOver = state.gameOver;
+      const prevPhase = state.phase;
+
+      state.roomStatus = data.status || 'waiting';
+      state.hostUid = data.hostUid;
+      state.players = data.players || {};
+      state.words = data.words || [];
+      state.roles = data.roles || [];
+      state.revealed = data.revealed || Array(25).fill(false);
+      state.selected = new Set(data.selectedIndices || []);
+      state.startingTeam = data.startingTeam || 'green';
+      state.currentTurn = data.currentTurn || 'green';
+      state.phase = data.phase || 'spymaster';
+      state.activeClue = data.activeClue || null;
+      state.history = data.history || [];
+      state.gameOver = !!data.gameOver;
+      state.winner = data.winner || null;
+      state.winReason = data.winReason || '';
+
+      if (prevPhase !== state.phase) state.spySelected.clear();
+
+      // التبديل بين شاشة غرفة الانتظار وشاشة اللعب
+      const waitEl = document.getElementById('waitingLobbyScreen');
+      const gameEl = document.getElementById('gameScreen');
+
+      if (state.roomStatus === 'waiting') {
+        waitEl.classList.remove('hidden');
+        gameEl.classList.add('hidden');
+        renderWaitingLobby();
+      } else {
+        waitEl.classList.add('hidden');
+        gameEl.classList.remove('hidden');
+        renderAll();
+      }
+
+      if (state.gameOver && !wasGameOver) {
+        showVictoryModal(state.winner, state.winReason);
+      } else if (!state.gameOver && wasGameOver) {
+        closeVictoryModal();
+      }
+    }
+
+    async function syncRoomPatch(patch) {
+      if (state.mode !== 'online' || !state.roomCode || !currentUser || !db) return;
+      try {
+        patch.updatedAt = Date.now();
+        await updateDoc(getRoomRef(state.roomCode), patch);
+      } catch (err) {
+        console.error('Sync error:', err);
+        showToast('تعذر مزامنة الحركة مع الغرفة.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       تعيين الأدوار (ذاتي أو بواسطة الأدمن) + التوزيع العشوائي
+    ========================================================================= */
+    async function assignPlayerRole(targetUid, newRole) {
+      if (state.mode !== 'online' || !currentUser || !state.roomCode) return;
+      if (targetUid !== currentUser.uid && !isAdmin()) {
+        showToast('فقط أدمن الغرفة يمكنه تغيير أدوار الآخرين.', 'error');
+        return;
+      }
+
+      const targetPlayer = state.players[targetUid];
+      if (!targetPlayer) return;
+
+      const patch = {};
+      // إذا كان الدور الجديد سباي ماستر، ننقل السباي ماستر السابق لنفس الفريق إلى لاعب عادي تلقائياً
+      if (newRole === 'green_spy' || newRole === 'pink_spy') {
+        const demoteRole = newRole === 'green_spy' ? 'green_op' : 'pink_op';
+        Object.entries(state.players).forEach(([uid, p]) => {
+          if (uid !== targetUid && p.role === newRole) {
+            patch[`players.${uid}`] = { name: p.name, role: demoteRole };
+          }
+        });
+      }
+
+      patch[`players.${targetUid}`] = { name: targetPlayer.name, role: newRole };
+      await syncRoomPatch(patch);
+      playSound('select');
+    }
+
+    async function setMyOnlineRole(roleKey) {
+      if (!currentUser) return;
+      await assignPlayerRole(currentUser.uid, roleKey);
+      state.spyColorsShown = true;
+      showToast('تم تحديث دورك بنجاح ✓', 'success');
+    }
+
+    async function adminRandomizeTeams() {
+      if (!isAdmin() || state.mode !== 'online') return;
+      const uids = shuffleArray(Object.keys(state.players));
+      if (uids.length === 0) return;
+
+      const patch = {};
+      uids.forEach((uid, idx) => {
+        const p = state.players[uid];
+        let role = 'green_op';
+        if (idx === 0) role = 'green_spy';
+        else if (idx === 1) role = 'pink_spy';
+        else role = (idx % 2 === 0) ? 'green_op' : 'pink_op';
+        patch[`players.${uid}`] = { name: p.name, role: role };
+      });
+
+      await syncRoomPatch(patch);
+      playSound('correct');
+      showToast('تم توزيع الفرق والسباي ماستر عشوائياً 🎲', 'success');
+    }
+
+    async function adminStartGameFromLobby() {
+      if (!isAdmin() || state.mode !== 'online') return;
+      await syncRoomPatch({
+        status: 'playing',
+        revealed: Array(25).fill(false),
+        selectedIndices: [],
+        currentTurn: state.startingTeam,
+        phase: 'spymaster',
+        activeClue: null,
+        history: [],
+        gameOver: false,
+        winner: null,
+        winReason: ''
+      });
+      playSound('correct');
+      showToast('انطلقت المباراة! حظاً موفقاً للفريقين 🚀', 'success');
+    }
+
+    async function adminReturnToWaitingLobby() {
+      if (!isAdmin() || state.mode !== 'online') return;
+      togglePlayersDrawer();
+      await syncRoomPatch({ status: 'waiting' });
+      showToast('تمت العودة لغرفة الانتظار لتوزيع الأدوار 🏠');
+    }
+
+    function renderWaitingLobby() {
+      document.getElementById('waitingRoomCode').textContent = state.roomCode || '-----';
+      const admin = isAdmin();
+      document.getElementById('waitingAdminBar').classList.toggle('hidden', !admin);
+      document.getElementById('waitingNonAdminBanner').classList.toggle('hidden', admin);
+
+      const slots = { green_spy: [], green_op: [], pink_spy: [], pink_op: [], none: [] };
+      Object.entries(state.players).forEach(([uid, p]) => {
+        const rk = slots[p.role] ? p.role : 'none';
+        slots[rk].push({ uid, name: p.name, role: rk });
+      });
+
+      document.getElementById('waitingGreenCount').textContent = `${slots.green_spy.length + slots.green_op.length} لاعب`;
+      document.getElementById('waitingPinkCount').textContent = `${slots.pink_spy.length + slots.pink_op.length} لاعب`;
+      document.getElementById('waitingUnassignedCount').textContent = slots.none.length;
+
+      // حالة جاهزية السباي ماستر
+      const statusBadge = document.getElementById('waitingSpyStatusBadge');
+      if (slots.green_spy.length > 0 && slots.pink_spy.length > 0) {
+        statusBadge.textContent = '✓ السباي ماستر جاهزان للبدء';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-zgreen text-white';
+      } else {
+        statusBadge.textContent = '⚠️ يُفضّل تعيين سباي ماستر لكل فريق';
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-zbg border border-zpink/50 text-zpink';
+      }
+
+      const renderPlayerRow = (p) => {
+        const isMe = currentUser && p.uid === currentUser.uid;
+        const isHost = p.uid === state.hostUid;
+        const adminControls = admin ? `
+          <div class="flex flex-wrap gap-1 mt-2 pt-2 border-t border-white/10">
+            <button onclick="assignPlayerRole('${p.uid}','green_spy')" class="px-2 py-0.5 rounded-md text-[10px] font-black ${p.role==='green_spy'?'bg-zgreen text-white ring-1 ring-white':'bg-zgreen/30 text-white/85 hover:bg-zgreen'}">سباي أخضر</button>
+            <button onclick="assignPlayerRole('${p.uid}','green_op')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${p.role==='green_op'?'bg-zgreen/80 text-white ring-1 ring-white':'bg-white/10 text-white/80 hover:bg-zgreen/50'}">لاعب أخضر</button>
+            <button onclick="assignPlayerRole('${p.uid}','pink_spy')" class="px-2 py-0.5 rounded-md text-[10px] font-black ${p.role==='pink_spy'?'bg-zpink text-zbg ring-1 ring-white':'bg-zpink/25 text-zpink hover:bg-zpink hover:text-zbg'}">سباي وردي</button>
+            <button onclick="assignPlayerRole('${p.uid}','pink_op')" class="px-2 py-0.5 rounded-md text-[10px] font-bold ${p.role==='pink_op'?'bg-zpink/80 text-zbg ring-1 ring-white':'bg-white/10 text-white/80 hover:bg-zpink/40'}">لاعب وردي</button>
+            ${p.role !== 'none' ? `<button onclick="assignPlayerRole('${p.uid}','none')" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-950/60 text-red-200 hover:bg-red-900">إزالة</button>` : ''}
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-xl p-2.5 bg-zsurface/90 border border-white/10">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-white">
+                ${p.name}
+                ${isMe ? '<span class="text-zpink text-[11px]">(أنت)</span>' : ''}
+                ${isHost ? '<span title="أدمن الغرفة">👑</span>' : ''}
+              </span>
+            </div>
+            ${adminControls}
+          </div>
+        `;
+      };
+
+      const emptyMsg = (txt) => `<div class="text-xs text-white/40 text-center py-2">${txt}</div>`;
+      document.getElementById('slot_green_spy').innerHTML = slots.green_spy.length ? slots.green_spy.map(renderPlayerRow).join('') : emptyMsg('لا يوجد سباي ماستر أخضر بعد');
+      document.getElementById('slot_green_op').innerHTML = slots.green_op.length ? slots.green_op.map(renderPlayerRow).join('') : emptyMsg('لا يوجد لاعبون بعد');
+      document.getElementById('slot_pink_spy').innerHTML = slots.pink_spy.length ? slots.pink_spy.map(renderPlayerRow).join('') : emptyMsg('لا يوجد سباي ماستر وردي بعد');
+      document.getElementById('slot_pink_op').innerHTML = slots.pink_op.length ? slots.pink_op.map(renderPlayerRow).join('') : emptyMsg('لا يوجد لاعبون بعد');
+      document.getElementById('slot_none').innerHTML = slots.none.length ? slots.none.map(renderPlayerRow).join('') : '<div class="col-span-full text-xs text-white/45 text-center py-2">تم توزيع جميع اللاعبين ✓</div>';
+    }
+
+    function startLocalMode() {
+      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      state.mode = 'local';
+      state.roomStatus = 'playing';
+      state.roomCode = null;
+      state.hostUid = null;
+      state.players = {};
+      state.words = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
+      state.startingTeam = 'green';
+      state.roles = buildBalancedRoles('green');
+
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('waitingLobbyScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+
+      resetLocalRound();
+      showToast('تم بدء وضع اللعب المحلي (جهاز واحد) 📱', 'success');
+    }
+
+    function leaveToLobby() {
+      if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+      state.mode = 'welcome';
+      state.roomCode = null;
+      closeVictoryModal();
+      closeAdminModal();
+      document.getElementById('playersDrawer').classList.add('hidden');
+      document.getElementById('historyDrawer').classList.add('hidden');
+      document.getElementById('waitingLobbyScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('welcomeScreen').classList.remove('hidden');
+    }
+
+    function resetLocalRound() {
+      state.revealed = Array(25).fill(false);
+      state.spySelected.clear();
+      state.selected.clear();
+      state.currentTurn = state.startingTeam;
+      state.phase = 'spymaster';
+      state.spyColorsShown = true;
+      state.activeClue = null;
+      state.history = [];
+      state.gameOver = false;
+      state.winner = null;
+      state.winReason = '';
+      closeVictoryModal();
+      renderAll();
+    }
+
+    async function startNewRandomRound() {
+      if (!isAdmin()) {
+        showToast('فقط أدمن الغرفة يمكنه بدء جولة جديدة.', 'error');
+        return;
+      }
+      const words = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
+      const roles = buildBalancedRoles(state.startingTeam);
+
+      if (state.mode === 'online') {
+        await syncRoomPatch({
+          words: words,
+          roles: roles,
+          revealed: Array(25).fill(false),
+          selectedIndices: [],
+          currentTurn: state.startingTeam,
+          phase: 'spymaster',
+          activeClue: null,
+          history: [],
+          gameOver: false,
+          winner: null,
+          winReason: ''
+        });
+      } else {
+        state.words = words;
+        state.roles = roles;
+        resetLocalRound();
+      }
+      showToast('تم بدء جولة جديدة بـ 25 كلمة عشوائية 🔄', 'success');
+    }
+
+    /* =========================================================================
+       المرحلة 1: السباي ماستر + تحديد الكلمات المستهدفة
+    ========================================================================= */
+    function toggleSpyColors() {
+      state.spyColorsShown = !state.spyColorsShown;
+      renderPhasePanels();
+      renderBoard();
+    }
+
+    function toggleSpyTargetCard(idx) {
+      if (!canControlSpymasterPhase() || state.revealed[idx]) return;
+
+      const role = state.roles[idx];
+      if (role !== state.currentTurn) {
+        playSound('wrong');
+        showToast('⚠️ هذه البطاقة ليست لفريقك!', 'error');
+        return;
+      }
+
+      if (state.spySelected.has(idx)) state.spySelected.delete(idx);
+      else state.spySelected.add(idx);
+
+      playSound('select');
+      const count = state.spySelected.size;
+      if (count >= 1 && count <= 9) document.getElementById('clueCountSelect').value = String(count);
+      renderSpySelectionBar();
+      renderBoard();
+    }
+
+    function removeSpyTargetCard(idx) {
+      state.spySelected.delete(idx);
+      playSound('select');
+      const count = state.spySelected.size;
+      if (count >= 1 && count <= 9) document.getElementById('clueCountSelect').value = String(count);
+      renderSpySelectionBar();
+      renderBoard();
+    }
+
+    function clearSpySelection() {
+      state.spySelected.clear();
+      playSound('select');
+      renderSpySelectionBar();
+      renderBoard();
+    }
+
+    function renderSpySelectionBar() {
+      const count = state.spySelected.size;
+      document.getElementById('spySelectedCount').textContent = count;
+      document.getElementById('btnClearSpySelection').classList.toggle('hidden', count === 0);
+
+      const chipsEl = document.getElementById('spySelectedChips');
+      if (count === 0) {
+        chipsEl.innerHTML = '<span class="text-xs text-white/45">اضغط على بطاقات فريقك في اللوحة أدناه لتحديدها هنا...</span>';
+        return;
+      }
+
+      chipsEl.innerHTML = Array.from(state.spySelected).map(idx => {
+        const w = state.words[idx];
+        return `<button type="button" onclick="removeSpyTargetCard(${idx})" class="px-2.5 py-1 rounded-lg bg-yellow-400/20 hover:bg-yellow-400/35 border border-yellow-300/60 text-yellow-100 text-xs font-extrabold flex items-center gap-1.5 transition"><span>🎯 ${w}</span><span class="text-yellow-300 text-[10px]">✕</span></button>`;
+      }).join('');
+    }
+
+    async function sendClueToTeam() {
+      if (!canControlSpymasterPhase()) return;
+
+      const input = document.getElementById('clueWordInput');
+      const select = document.getElementById('clueCountSelect');
+      const word = input.value.trim();
+      const countLabel = select.value;
+
+      if (!word) {
+        showToast('يرجى كتابة كلمة التلميح أولاً!', 'error');
+        input.focus();
+        return;
+      }
+
+      const isUnlimited = (countLabel === '∞' || countLabel === '0');
+      const remainingGuesses = isUnlimited ? -1 : (parseInt(countLabel, 10) + 1);
+
+      const logEntry = { team: state.currentTurn, word, countLabel, revealedWords: [] };
+      const newHistory = [logEntry, ...state.history];
+      const newActiveClue = { team: state.currentTurn, word, countLabel, remainingGuesses };
+
+      state.spySelected.clear();
+      input.value = '';
+      playSound('select');
+
+      if (state.mode === 'online') {
+        await syncRoomPatch({
+          phase: 'guessing',
+          activeClue: newActiveClue,
+          history: newHistory,
+          selectedIndices: []
+        });
+      } else {
+        state.history = newHistory;
+        state.activeClue = newActiveClue;
+        state.phase = 'guessing';
+        state.selected.clear();
+        renderAll();
+      }
+
+      const teamName = state.currentTurn === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
+      showToast('تم إرسال التلميح! دور التخمين الآن لـ ' + teamName, 'success');
+    }
+
+    /* =========================================================================
+       المرحلة 2: التحديد الفردي والتأكيد الفردي لكل بطاقة
+    ========================================================================= */
+    async function onCardClick(idx) {
+      if (state.gameOver || state.revealed[idx]) return;
+
+      if (state.phase === 'spymaster') {
+        if (canControlSpymasterPhase()) toggleSpyTargetCard(idx);
+        return;
+      }
+
+      if (!canControlGuessingPhase()) {
+        showToast('دور التخمين حالياً للاعبي الفريق النشط فقط.', 'error');
+        return;
+      }
+
+      const nextSelected = new Set(state.selected);
+      if (nextSelected.has(idx)) nextSelected.delete(idx);
+      else nextSelected.add(idx);
+      playSound('select');
+
+      if (state.mode === 'online') {
+        await syncRoomPatch({ selectedIndices: Array.from(nextSelected) });
+      } else {
+        state.selected = nextSelected;
+        renderBoard();
+        renderBottomBar();
+      }
+    }
+
+    async function confirmSingleCard(event, idx) {
+      event.stopPropagation();
+      if (!canControlGuessingPhase() || state.revealed[idx]) return;
+
+      const newRevealed = state.revealed.slice();
+      newRevealed[idx] = true;
+
+      const nextSelected = new Set(state.selected);
+      nextSelected.delete(idx);
+
+      const role = state.roles[idx];
+      const word = state.words[idx];
+
+      const newHistory = state.history.map((item, i) =>
+        i === 0 ? { ...item, revealedWords: [...(item.revealedWords || []), { word, role }] } : item
+      );
+
+      const countRem = (team) => {
+        let c = 0;
+        for (let i = 0; i < 25; i++) if (state.roles[i] === team && !newRevealed[i]) c++;
+        return c;
+      };
+
+      const nextTurnTeam = state.currentTurn === 'green' ? 'pink' : 'green';
+      let patch = {
+        revealed: newRevealed,
+        history: newHistory,
+        selectedIndices: Array.from(nextSelected)
+      };
+
+      if (role === 'assassin') {
+        playSound('assassin');
+        patch.selectedIndices = [];
+        patch.gameOver = true;
+        patch.winner = nextTurnTeam;
+        patch.winReason = `تم كشف بطاقة القاتل (${word} ☠️) — خسارة فورية!`;
+        await commitCardOutcome(patch, idx);
+        return;
+      }
+
+      if (countRem('green') === 0) {
+        playSound('win');
+        patch.selectedIndices = [];
+        patch.gameOver = true;
+        patch.winner = 'green';
+        patch.winReason = 'أكمل الفريق الأخضر جميع بطاقاته بنجاح! 💚';
+        await commitCardOutcome(patch, idx);
+        return;
+      }
+      if (countRem('pink') === 0) {
+        playSound('win');
+        patch.selectedIndices = [];
+        patch.gameOver = true;
+        patch.winner = 'pink';
+        patch.winReason = 'أكمل الفريق الوردي جميع بطاقاته بنجاح! 🌸';
+        await commitCardOutcome(patch, idx);
+        return;
+      }
+
+      if (role === state.currentTurn) {
+        playSound('correct');
+        let nextClue = state.activeClue ? { ...state.activeClue } : null;
+        if (nextClue && nextClue.remainingGuesses > 0) {
+          nextClue.remainingGuesses--;
+          if (nextClue.remainingGuesses <= 0) {
+            patch.currentTurn = nextTurnTeam;
+            patch.phase = 'spymaster';
+            patch.activeClue = null;
+            patch.selectedIndices = [];
+            showToast(`إجابة صحيحة "${word}"! استنفدت المحاولات وانتهى الدور ✨`, 'success');
+            await commitCardOutcome(patch, idx);
+            return;
+          }
+        }
+        patch.activeClue = nextClue;
+        showToast(`إجابة صحيحة! "${word}" لفريقك ✨`, 'success');
+        await commitCardOutcome(patch, idx);
+        return;
+      }
+
+      playSound('wrong');
+      patch.selectedIndices = [];
+      patch.currentTurn = nextTurnTeam;
+      patch.phase = 'spymaster';
+      patch.activeClue = null;
+
+      if (role === 'neutral') showToast(`بطاقة "${word}" محايدة! انتهى دور الفريق.`, 'error');
+      else {
+        const oppName = role === 'green' ? 'الفريق الأخضر' : 'الفريق الوردي';
+        showToast(`بطاقة "${word}" تتبع ${oppName}! انتهى دور الفريق.`, 'error');
+      }
+      await commitCardOutcome(patch, idx);
+    }
+
+    async function commitCardOutcome(patch, revealedIdx) {
+      if (state.mode === 'online') {
+        await syncRoomPatch(patch);
+      } else {
+        state.revealed = patch.revealed;
+        state.history = patch.history;
+        state.selected = new Set(patch.selectedIndices);
+        if (patch.currentTurn) state.currentTurn = patch.currentTurn;
+        if (patch.phase) state.phase = patch.phase;
+        if ('activeClue' in patch) state.activeClue = patch.activeClue;
+        if (patch.gameOver) {
+          state.gameOver = true;
+          state.winner = patch.winner;
+          state.winReason = patch.winReason;
+        }
+        renderAll();
+        const cardEl = document.getElementById('card-' + revealedIdx);
+        if (cardEl) cardEl.classList.add('animate-flip');
+        if (state.gameOver) showVictoryModal(state.winner, state.winReason);
+      }
+    }
+
+    async function clearAllSelections() {
+      if (!canControlGuessingPhase()) return;
+      playSound('select');
+      if (state.mode === 'online') await syncRoomPatch({ selectedIndices: [] });
+      else {
+        state.selected.clear();
+        renderBoard();
+        renderBottomBar();
+      }
+    }
+
+    async function passTurnToOtherSpymaster() {
+      if (!canControlGuessingPhase()) return;
+      const nextTurnTeam = state.currentTurn === 'green' ? 'pink' : 'green';
+      if (state.mode === 'online') {
+        await syncRoomPatch({
+          currentTurn: nextTurnTeam,
+          phase: 'spymaster',
+          activeClue: null,
+          selectedIndices: []
+        });
+      } else {
+        state.currentTurn = nextTurnTeam;
+        state.phase = 'spymaster';
+        state.spyColorsShown = true;
+        state.activeClue = null;
+        state.selected.clear();
+        renderAll();
+      }
+      const nextTeamName = nextTurnTeam === 'green' ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸';
+      showToast('انتقل الدور إلى سباي ماستر ' + nextTeamName);
+    }
+
+    /* =========================================================================
+       تحديث الواجهة بالكامل
+    ========================================================================= */
+    function countRemaining(team) {
+      let c = 0;
+      for (let i = 0; i < 25; i++) if (state.roles[i] === team && !state.revealed[i]) c++;
+      return c;
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderScoreboard();
+      renderPhasePanels();
+      renderBoard();
+      renderBottomBar();
+      renderHistoryDrawer();
+      if (state.mode === 'online') renderPlayersDrawer();
+    }
+
+    function renderHeader() {
+      const isOnline = state.mode === 'online';
+      document.getElementById('roomCodeBadgeBtn').classList.toggle('hidden', !isOnline);
+      document.getElementById('btnPlayersDrawer').classList.toggle('hidden', !isOnline);
+      document.getElementById('localModeBadge').classList.toggle('hidden', isOnline);
+      document.getElementById('btnAdminPanel').classList.toggle('hidden', !isAdmin());
+      document.getElementById('btnNewRound').classList.toggle('hidden', !isAdmin());
+      document.getElementById('btnReturnToWaitingLobby').classList.toggle('hidden', !(isOnline && isAdmin()));
+
+      if (isOnline) {
+        document.getElementById('headerRoomCode').textContent = state.roomCode || '-----';
+        document.getElementById('drawerRoomCode').textContent = state.roomCode || '-----';
+        document.getElementById('playersCountBadge').textContent = Object.keys(state.players).length;
+
+        const r = getMyRole();
+        const roleLabels = {
+          none: 'لم تختر دوراً بعد',
+          green_spy: '🕵️ سباي ماستر الأخضر',
+          green_op: '💚 لاعب أخضر',
+          pink_spy: '🕵️ سباي ماستر الوردي',
+          pink_op: '🌸 لاعب وردي'
+        };
+        document.getElementById('myRoleSubtitle').textContent =
+          (roleLabels[r] || '') + (isAdmin() ? ' • 👑 أدمن' : '');
+        document.getElementById('quickRolePrompt').classList.toggle('hidden', r !== 'none');
+      } else {
+        document.getElementById('myRoleSubtitle').textContent = 'وضع اللعب المحلي (جهاز واحد)';
+        document.getElementById('quickRolePrompt').classList.add('hidden');
+      }
+    }
+
+    function renderScoreboard() {
+      document.getElementById('greenRemaining').textContent = countRemaining('green');
+      document.getElementById('pinkRemaining').textContent = countRemaining('pink');
+
+      const gBadge = document.getElementById('greenTurnBadge');
+      const pBadge = document.getElementById('pinkTurnBadge');
+      const gCard = document.getElementById('greenScoreCard');
+      const pCard = document.getElementById('pinkScoreCard');
+      const pill = document.getElementById('phasePill');
+      const banner = document.getElementById('turnStatusBanner');
+
+      if (state.gameOver) {
+        gBadge.classList.add('hidden');
+        pBadge.classList.add('hidden');
+        pill.textContent = 'انتهت المباراة 🏆';
+        banner.textContent = state.winner === 'green' ? 'فاز الفريق الأخضر!' : 'فاز الفريق الوردي!';
+        return;
+      }
+
+      const isGreen = state.currentTurn === 'green';
+      const teamName = isGreen ? 'الفريق الأخضر' : 'الفريق الوردي';
+
+      gBadge.classList.toggle('hidden', !isGreen);
+      pBadge.classList.toggle('hidden', isGreen);
+      gCard.classList.toggle('ring-2', isGreen);
+      gCard.classList.toggle('ring-zgreen-light', isGreen);
+      pCard.classList.toggle('ring-2', !isGreen);
+      pCard.classList.toggle('ring-zpink', !isGreen);
+
+      if (state.phase === 'spymaster') {
+        pill.textContent = 'المرحلة 1: دور السباي ماستر 🕵️';
+        banner.textContent = 'دور السباي ماستر — ' + teamName;
+      } else {
+        pill.textContent = 'المرحلة 2: دور التخمين 🎯';
+        banner.textContent = 'دور التخمين — ' + teamName;
+      }
+    }
+
+    function renderPhasePanels() {
+      const spyPanel = document.getElementById('spymasterPanel');
+      const waitBanner = document.getElementById('waitingSpymasterBanner');
+      const guessPanel = document.getElementById('guessingPanel');
+
+      if (state.gameOver) {
+        spyPanel.classList.add('hidden');
+        waitBanner.classList.add('hidden');
+        guessPanel.classList.add('hidden');
+        return;
+      }
+
+      const isGreen = state.currentTurn === 'green';
+
+      if (state.phase === 'spymaster') {
+        guessPanel.classList.add('hidden');
+        if (canControlSpymasterPhase()) {
+          spyPanel.classList.remove('hidden');
+          waitBanner.classList.add('hidden');
+
+          document.getElementById('spymasterTitle').textContent =
+            'دور السباي ماستر — ' + (isGreen ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸');
+          spyPanel.classList.toggle('border-zgreen-light', isGreen);
+          spyPanel.classList.toggle('border-zpink', !isGreen);
+
+          const btn = document.getElementById('btnToggleSpyColors');
+          const icon = document.getElementById('spyToggleIcon');
+          const txt = document.getElementById('spyToggleText');
+          const legend = document.getElementById('spyLegend');
+
+          if (state.spyColorsShown) {
+            icon.textContent = '🙈';
+            txt.textContent = 'إخفاء الألوان مؤقتاً';
+            btn.classList.remove('bg-zpink', 'text-zbg');
+            btn.classList.add('bg-zbg', 'text-zpink');
+            legend.classList.remove('hidden');
+          } else {
+            icon.textContent = '👁️';
+            txt.textContent = 'إظهار الألوان السرية';
+            btn.classList.add('bg-zpink', 'text-zbg');
+            btn.classList.remove('bg-zbg', 'text-zpink');
+            legend.classList.add('hidden');
+          }
+          renderSpySelectionBar();
+        } else {
+          spyPanel.classList.add('hidden');
+          waitBanner.classList.remove('hidden');
+          document.getElementById('waitingSpymasterText').textContent =
+            `⏳ بانتظار سباي ماستر ${isGreen ? 'الفريق الأخضر 💚' : 'الفريق الوردي 🌸'} لكتابة التلميح...`;
+        }
+      } else {
+        spyPanel.classList.add('hidden');
+        waitBanner.classList.add('hidden');
+        guessPanel.classList.remove('hidden');
+
+        const badge = document.getElementById('guessingTeamBadge');
+        badge.textContent = isGreen ? 'دور التخمين — الفريق الأخضر 💚' : 'دور التخمين — الفريق الوردي 🌸';
+        badge.className = isGreen
+          ? 'px-3 py-1 rounded-xl text-xs font-black bg-zgreen text-white'
+          : 'px-3 py-1 rounded-xl text-xs font-black bg-zpink text-zbg';
+
+        if (state.activeClue) {
+          document.getElementById('activeClueWord').textContent = state.activeClue.word;
+          document.getElementById('activeClueCount').textContent = state.activeClue.countLabel;
+          document.getElementById('remainingGuessesBadge').textContent =
+            state.activeClue.remainingGuesses < 0 ? '∞' : state.activeClue.remainingGuesses;
+        }
+
+        const peekBtn = document.getElementById('btnOnlineSpyPeek');
+        if (state.mode === 'online' && isMyRoleSpymaster()) {
+          peekBtn.classList.remove('hidden');
+          peekBtn.textContent = state.spyColorsShown ? '🙈 إخفاء ألواني السرية' : '👁️ إظهار ألواني السرية';
+        } else {
+          peekBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('boardGrid');
+      board.innerHTML = '';
+
+      // صارم: في الوضع الأونلاين لا تظهر الألوان السرية أبداً إلا للسباي ماستر فقط أو بعد انتهاء اللعبة
+      const showSecretColors = state.mode === 'local'
+        ? (state.phase === 'spymaster' && state.spyColorsShown)
+        : ((isMyRoleSpymaster() && state.spyColorsShown) || state.gameOver);
+
+      for (let i = 0; i < 25; i++) {
+        const word = state.words[i] || ('كلمة ' + (i + 1));
+        const role = state.roles[i] || 'neutral';
+        const isRev = state.revealed[i];
+        const isSel = state.selected.has(i);
+        const isSpyTarget = (state.phase === 'spymaster' && canControlSpymasterPhase() && state.spySelected.has(i));
+        const canClick = !isRev && !state.gameOver && (
+          (state.phase === 'spymaster' && canControlSpymasterPhase()) ||
+          (state.phase === 'guessing' && canControlGuessingPhase())
+        );
+
+        const card = document.createElement('div');
+        card.id = 'card-' + i;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.onclick = () => onCardClick(i);
+
+        let cls = 'game-card rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center text-center overflow-hidden ';
+        if (canClick) cls += 'clickable cursor-pointer ';
+
+        if (isRev) {
+          if (role === 'green') cls += 'card-revealed-green ';
+          else if (role === 'pink') cls += 'card-revealed-pink ';
+          else if (role === 'neutral') cls += 'card-revealed-neutral ';
+          else cls += 'card-revealed-assassin ';
+          if (showSecretColors) cls += 'spy-revealed-dim ';
+        } else {
+          cls += 'card-unrevealed ';
+          if (showSecretColors) cls += 'spy-' + role + ' ';
+          if (isSpyTarget) cls += 'card-spy-target ';
+          if (state.phase === 'guessing' && isSel) {
+            cls += state.currentTurn === 'green' ? 'card-selected-green ' : 'card-selected-pink ';
+          }
+        }
+        card.className = cls;
+
+        let badgeHTML = '';
+        if (isRev) {
+          const icon = role === 'green' ? '💚' : role === 'pink' ? '🌸' : role === 'assassin' ? '☠️' : '⚪';
+          badgeHTML =
+            `<span class="absolute top-1.5 left-2 text-xs">${icon}</span>` +
+            `<span class="absolute top-1.5 right-2 px-1.5 py-0.5 rounded-md text-[10px] font-black bg-black/40 text-white">✓ مكشوفة</span>`;
+        } else {
+          if (showSecretColors) {
+            if (role === 'green') badgeHTML += '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-black bg-zgreen text-white border border-white/25 shadow">أخضر</span>';
+            else if (role === 'pink') badgeHTML += '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-black bg-zpink text-zbg border border-white/30 shadow">وردي</span>';
+            else if (role === 'neutral') badgeHTML += '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-black bg-zneutral text-white shadow">محايد</span>';
+            else badgeHTML += '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-black bg-red-600 text-white shadow">القاتل ☠️</span>';
+          }
+          if (isSpyTarget) {
+            badgeHTML += '<span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-md text-[10px] font-black bg-yellow-400 text-zbg shadow">🎯 مستهدفة</span>';
+          } else if (state.phase === 'guessing' && isSel) {
+            const badgeCls = state.currentTurn === 'green' ? 'bg-zgreen text-white' : 'bg-zpink text-zbg';
+            badgeHTML += `<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full ${badgeCls} text-[11px] font-black flex items-center justify-center shadow">✓</span>`;
+          }
+        }
+
+        let confirmHTML = '';
+        if (state.phase === 'guessing' && isSel && !isRev && !state.gameOver && canControlGuessingPhase()) {
+          const btnCls = state.currentTurn === 'green'
+            ? 'bg-zgreen hover:bg-zgreen-light text-white border border-white/30'
+            : 'bg-zpink hover:bg-zpink-accent text-zbg border border-white/40';
+          confirmHTML =
+            `<button type="button" onclick="confirmSingleCard(event, ${i})" class="mt-2 px-3.5 py-1 rounded-xl text-xs font-black shadow-lg transition transform hover:scale-105 active:scale-95 ${btnCls}">تأكيد ✓</button>`;
+        }
+
+        const strikeCls = (isRev && showSecretColors) ? 'line-through opacity-85' : '';
+        card.innerHTML =
+          badgeHTML +
+          `<span class="text-sm sm:text-base md:text-lg font-extrabold text-white text-crisp leading-snug break-words px-1 ${strikeCls}">${word}</span>` +
+          confirmHTML;
+
+        board.appendChild(card);
+      }
+    }
+
+    function renderBottomBar() {
+      const bar = document.getElementById('guessingBottomBar');
+      if (state.phase !== 'guessing' || state.gameOver || !canControlGuessingPhase()) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const count = state.selected.size;
+      document.getElementById('selectedCountBadge').textContent = count;
+      document.getElementById('btnClearSelections').disabled = count === 0;
+    }
+
+    /* درج اللاعبين والأدوار أثناء اللعب */
+    function togglePlayersDrawer() {
+      const drawer = document.getElementById('playersDrawer');
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      drawer.classList.toggle('flex', isHidden);
+    }
+
+    function renderPlayersDrawer() {
+      const myRole = getMyRole();
+      ['green_spy', 'green_op', 'pink_spy', 'pink_op'].forEach(rk => {
+        const btn = document.getElementById('roleBtn_' + rk);
+        if (!btn) return;
+        btn.classList.toggle('ring-2', myRole === rk);
+        btn.classList.toggle('ring-white', myRole === rk);
+      });
+
+      const admin = isAdmin();
+      const groups = {
+        green_spy: { title: '🕵️ سباي ماستر الأخضر', list: [] },
+        green_op: { title: '💚 لاعبو الفريق الأخضر', list: [] },
+        pink_spy: { title: '🕵️ سباي ماستر الوردي', list: [] },
+        pink_op: { title: '🌸 لاعبو الفريق الوردي', list: [] },
+        none: { title: '👀 بدون دور بعد', list: [] }
+      };
+
+      Object.entries(state.players).forEach(([uid, p]) => {
+        const rk = groups[p.role] ? p.role : 'none';
+        groups[rk].list.push({ uid, name: p.name, role: rk });
+      });
+
+      const container = document.getElementById('playersListContainer');
+      container.innerHTML = Object.entries(groups).map(([rk, g]) => {
+        if (rk === 'none' && g.list.length === 0) return '';
+        const items = g.list.length
+          ? g.list.map(p => {
+              const isMe = currentUser && p.uid === currentUser.uid;
+              const isHost = p.uid === state.hostUid;
+              const adminBtns = admin ? `
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                  <button onclick="assignPlayerRole('${p.uid}','green_spy')" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-zgreen/40 hover:bg-zgreen text-white">سباي أ</button>
+                  <button onclick="assignPlayerRole('${p.uid}','green_op')" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/10 hover:bg-zgreen/50 text-white">لاعب أ</button>
+                  <button onclick="assignPlayerRole('${p.uid}','pink_spy')" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-zpink/30 hover:bg-zpink text-zpink hover:text-zbg">سباي و</button>
+                  <button onclick="assignPlayerRole('${p.uid}','pink_op')" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white/10 hover:bg-zpink/40 text-white">لاعب و</button>
+                </div>
+              ` : '';
+              return `
+                <div class="p-2 rounded-xl bg-zsurface/90 border border-white/10">
+                  <div class="text-xs font-bold text-white">${p.name}${isMe ? ' (أنت)' : ''}${isHost ? ' 👑' : ''}</div>
+                  ${adminBtns}
+                </div>
+              `;
+            }).join('')
+          : '<span class="text-xs text-white/35">لا يوجد لاعبون</span>';
+        return `
+          <div class="rounded-2xl p-3 bg-zbg/80 border border-white/10 space-y-2">
+            <div class="text-xs font-extrabold text-zpink">${g.title}</div>
+            <div class="space-y-1.5">${items}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* درج سجل اللعب */
+    function toggleHistoryDrawer() {
+      const drawer = document.getElementById('historyDrawer');
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      drawer.classList.toggle('flex', isHidden);
+    }
+
+    function renderHistoryDrawer() {
+      document.getElementById('historyCountBadge').textContent = state.history.length;
+      const list = document.getElementById('historyList');
+      if (state.history.length === 0) {
+        list.innerHTML = '<p class="text-sm text-white/55 text-center mt-8">لا توجد تلميحات مسجلة بعد.</p>';
+        return;
+      }
+
+      list.innerHTML = state.history.map(item => {
+        const isGreen = item.team === 'green';
+        const teamCls = isGreen ? 'text-zgreen-light' : 'text-zpink';
+        const teamLabel = isGreen ? '💚 الفريق الأخضر' : '🌸 الفريق الوردي';
+
+        const wordsHTML = (item.revealedWords && item.revealedWords.length > 0)
+          ? item.revealedWords.map(rw => {
+              let pillCls = 'bg-zneutral/40 text-white border-zneutral';
+              if (rw.role === 'green') pillCls = 'bg-zgreen/50 text-white border-zgreen-light';
+              else if (rw.role === 'pink') pillCls = 'bg-zpink/35 text-zpink border-zpink';
+              else if (rw.role === 'assassin') pillCls = 'bg-red-950 text-red-400 border-red-500';
+              return `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold border ${pillCls}">${rw.word}</span>`;
+            }).join('')
+          : '<span class="text-[11px] text-white/45">لم تُكشف بطاقات بعد</span>';
+
+        return `
+          <div class="rounded-2xl p-3.5 bg-zbg/90 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span class="${teamCls}">${teamLabel}</span>
+              <span class="px-2 py-0.5 rounded-md bg-white/10 text-white">العدد: ${item.countLabel}</span>
+            </div>
+            <div class="text-base font-black text-white">« ${item.word} »</div>
+            <div class="flex flex-wrap gap-1.5 pt-1">${wordsHTML}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* لوحة الأدمن */
+    function openAdminModal() {
+      if (!isAdmin()) {
+        showToast('لوحة الأدمن متاحة لمنشئ الغرفة فقط.', 'error');
+        return;
+      }
+      state.draftStartingOption = state.startingTeam;
+      state.draftStartingTeam = state.startingTeam;
+      state.draftRoles = state.roles.slice();
+      state.adminMapVisible = false;
+      updateAdminMiniMapVisibility();
+
+      document.getElementById('adminWordsTextarea').value = state.words.join('\n');
+      onAdminTextareaInput();
+      updateAdminStartingButtons();
+      renderAdminMiniMap();
+
+      document.getElementById('btnAdminApply').textContent =
+        (state.mode === 'online' && state.roomStatus === 'waiting')
+          ? 'حفظ الكلمات للغرفة ✓'
+          : 'تطبيق وبدء جولة جديدة 🚀';
+
+      const modal = document.getElementById('adminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function toggleAdminMiniMap() {
+      state.adminMapVisible = !state.adminMapVisible;
+      updateAdminMiniMapVisibility();
+    }
+
+    function updateAdminMiniMapVisibility() {
+      const container = document.getElementById('adminMiniMapContainer');
+      const btn = document.getElementById('btnToggleAdminMiniMap');
+      if (!container || !btn) return;
+      if (state.adminMapVisible) {
+        container.classList.remove('hidden');
+        btn.innerHTML = '<span>🙈 إخفاء خريطة الألوان السرية</span>';
+      } else {
+        container.classList.add('hidden');
+        btn.innerHTML = '<span>👁️ إظهار خريطة الألوان السرية — تحذير: قد تحرق اللعبة إن كنت لاعباً</span>';
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function parseAdminWords() {
+      return document.getElementById('adminWordsTextarea').value
+        .split(/[\n,،]+/)
+        .map(w => w.trim())
+        .filter(Boolean);
+    }
+
+    function onAdminTextareaInput() {
+      const words = parseAdminWords();
+      const counter = document.getElementById('adminWordCounter');
+      counter.textContent = words.length + ' / 25';
+      counter.className = words.length === 25
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-black bg-zgreen text-white'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-black bg-zpink text-zbg';
+      renderAdminMiniMap();
+    }
+
+    function adminFillRandomWords() {
+      const random25 = shuffleArray(ARABIC_WORD_BANK).slice(0, 25);
+      document.getElementById('adminWordsTextarea').value = random25.join('\n');
+      onAdminTextareaInput();
+      showToast('تمت تعبئة 25 كلمة عشوائية 🎲', 'success');
+    }
+
+    function adminSetStartingTeam(option) {
+      state.draftStartingOption = option;
+      state.draftStartingTeam = (option === 'random') ? (Math.random() < 0.5 ? 'green' : 'pink') : option;
+      state.draftRoles = buildBalancedRoles(state.draftStartingTeam);
+      updateAdminStartingButtons();
+      renderAdminMiniMap();
+    }
+
+    function updateAdminStartingButtons() {
+      const g = document.getElementById('btnStartGreen');
+      const p = document.getElementById('btnStartPink');
+      const r = document.getElementById('btnStartRandom');
+      const baseInactive = 'p-3 rounded-xl border-2 border-white/15 bg-zsurface text-white/70 font-bold text-sm transition';
+      g.className = baseInactive;
+      p.className = baseInactive;
+      r.className = baseInactive;
+
+      if (state.draftStartingOption === 'green') g.className = 'p-3 rounded-xl border-2 border-zgreen-light bg-zgreen/50 text-white font-extrabold text-sm transition';
+      else if (state.draftStartingOption === 'pink') p.className = 'p-3 rounded-xl border-2 border-zpink bg-zpink/30 text-white font-extrabold text-sm transition';
+      else r.className = 'p-3 rounded-xl border-2 border-yellow-300/70 bg-yellow-400/20 text-yellow-100 font-extrabold text-sm transition';
+    }
+
+    function adminRandomizeRoles() {
+      state.draftRoles = buildBalancedRoles(state.draftStartingTeam);
+      renderAdminMiniMap();
+      showToast('تم توزيع الألوان عشوائياً 🔀', 'success');
+    }
+
+    function renderAdminMiniMap() {
+      const grid = document.getElementById('adminMiniMap');
+      grid.innerHTML = '';
+      const words = parseAdminWords();
+      const counts = { green: 0, pink: 0, neutral: 0, assassin: 0 };
+
+      for (let i = 0; i < 25; i++) {
+        const role = state.draftRoles[i] || 'neutral';
+        counts[role]++;
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.onclick = () => {
+          const nextIdx = (ROLE_CYCLE.indexOf(state.draftRoles[i]) + 1) % ROLE_CYCLE.length;
+          state.draftRoles[i] = ROLE_CYCLE[nextIdx];
+          renderAdminMiniMap();
+        };
+
+        let cls = 'bg-zneutral text-white';
+        if (role === 'green') cls = 'bg-zgreen text-white';
+        else if (role === 'pink') cls = 'bg-zpink text-zbg';
+        else if (role === 'assassin') cls = 'bg-zassassin border border-zassassin-border text-red-400';
+
+        const lbl = words[i] ? words[i].slice(0, 7) : (i + 1);
+        cell.className = 'h-10 rounded-lg text-[10px] sm:text-xs font-extrabold px-1 truncate transition hover:scale-105 ' + cls;
+        cell.textContent = role === 'assassin' ? ('☠️ ' + lbl) : lbl;
+        grid.appendChild(cell);
+      }
+
+      document.getElementById('cntGreen').textContent = counts.green;
+      document.getElementById('cntPink').textContent = counts.pink;
+      document.getElementById('cntNeutral').textContent = counts.neutral;
+      document.getElementById('cntAssassin').textContent = counts.assassin;
+    }
+
+    async function adminSaveAndStart() {
+      const words = parseAdminWords();
+      if (words.length < 25) {
+        showToast(`يرجى إدخال 25 كلمة كاملة (الحالي: ${words.length} / 25).`, 'error');
+        return;
+      }
+      if (!state.draftRoles.includes('green') || !state.draftRoles.includes('pink')) {
+        showToast('يجب أن يحتوي كل فريق على بطاقة واحدة على الأقل!', 'error');
+        return;
+      }
+
+      const finalWords = words.slice(0, 25);
+      const finalRoles = state.draftRoles.slice(0, 25);
+      const startTeam = state.draftStartingTeam;
+
+      closeAdminModal();
+
+      if (state.mode === 'online') {
+        await syncRoomPatch({
+          words: finalWords,
+          roles: finalRoles,
+          startingTeam: startTeam,
+          currentTurn: startTeam,
+          revealed: Array(25).fill(false),
+          selectedIndices: [],
+          phase: 'spymaster',
+          activeClue: null,
+          history: [],
+          gameOver: false,
+          winner: null,
+          winReason: ''
+        });
+      } else {
+        state.words = finalWords;
+        state.roles = finalRoles;
+        state.startingTeam = startTeam;
+        resetLocalRound();
+      }
+      showToast('تم حفظ الإعدادات والكلمات بنجاح 🚀', 'success');
+    }
+
+    /* الفوز والكونفيتي */
+    function showVictoryModal(winnerTeam, reason) {
+      document.getElementById('victoryEmoji').textContent = winnerTeam === 'green' ? '🏆💚' : '🏆🌸';
+      document.getElementById('victoryTitle').textContent = winnerTeam === 'green' ? 'فاز الفريق الأخضر!' : 'فاز الفريق الوردي!';
+      document.getElementById('victoryReason').textContent = reason || '';
+      document.getElementById('btnPlayAgainVictory').classList.toggle('hidden', !isAdmin());
+
+      const modal = document.getElementById('victoryModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      launchConfetti();
+    }
+
+    function closeVictoryModal() {
+      const modal = document.getElementById('victoryModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function revealAllCardsFromVictory() {
+      closeVictoryModal();
+      if (state.mode === 'online' && isAdmin()) {
+        await syncRoomPatch({ revealed: Array(25).fill(true), selectedIndices: [] });
+      } else {
+        state.revealed = Array(25).fill(true);
+        state.selected.clear();
+        renderAll();
+      }
+    }
+
+    async function playAgainFromVictory() {
+      closeVictoryModal();
+      await startNewRandomRound();
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const colors = ['#67784d', '#829663', '#F1B3B4', '#ffffff', '#df9294'];
+        const particles = Array.from({ length: 85 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height * 0.5,
+          w: 6 + Math.random() * 6,
+          h: 8 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 4,
+          vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        }));
+
+        let frameCount = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (++frameCount < 130) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        requestAnimationFrame(tick);
+      } catch (e) {}
+    }
+
+    Object.assign(window, {
+      createOnlineRoom,
+      joinOnlineRoom,
+      startLocalMode,
+      leaveToLobby,
+      copyRoomCode,
+      copyInviteLink,
+      assignPlayerRole,
+      setMyOnlineRole,
+      adminRandomizeTeams,
+      adminStartGameFromLobby,
+      adminReturnToWaitingLobby,
+      togglePlayersDrawer,
+      toggleHistoryDrawer,
+      toggleSound,
+      startNewRandomRound,
+      toggleSpyColors,
+      removeSpyTargetCard,
+      clearSpySelection,
+      sendClueToTeam,
+      confirmSingleCard,
+      clearAllSelections,
+      passTurnToOtherSpymaster,
+      openAdminModal,
+      closeAdminModal,
+      toggleAdminMiniMap,
+      onAdminTextareaInput,
+      adminFillRandomWords,
+      adminSetStartingTeam,
+      adminRandomizeRoles,
+      adminSaveAndStart,
+      revealAllCardsFromVictory,
+      playAgainFromVictory
+    });
+
+    initFirebase();
+  </script>
+</body>
+</html>
